@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import Dock from './react-bits/Dock';
 import '../styles/section-dock.css';
 
@@ -18,11 +19,11 @@ const DOCK_THEME = {
   '--dock-tile-shadow': '0 0 0 transparent',
   '--dock-label': 'var(--surface)',
   '--dock-label-ink': 'var(--accent)',
-  '--dock-dot': 'var(--accent)',
 } as CSSProperties;
 
 export function SectionDock({ sections }: { sections: readonly SectionDockItem[] }): ReactElement {
   const [current, setCurrent] = useState<string | undefined>(() => sections[0]?.id);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     const targets = sections.flatMap(({ id }) => {
@@ -58,18 +59,32 @@ export function SectionDock({ sections }: { sections: readonly SectionDockItem[]
 
   return (
     <nav className="section-dock" aria-label="页面区块">
-      <Dock
-        items={sections.map(({ id, label, icon }) => ({ href: `#${id}`, label, icon, active: id === current }))}
-        baseItemSize={44}
-        magnification={54}
-        distance={92}
-        panelHeight={58}
-        gap={4}
-        roundness={0.45}
-        bounce={false}
-        accentColor="var(--accent)"
-        style={DOCK_THEME}
-      />
+      <LayoutGroup id="section-dock">
+        <Dock
+          items={sections.map(({ id, label, icon }) => ({
+            href: `#${id}`, label, icon, active: id === current,
+            overlay: id === current && (
+              <motion.span
+                className="section-dock-highlight"
+                aria-hidden="true"
+                layoutId="current-section"
+                initial={false}
+                transition={{ layout: { duration: reducedMotion ? 0 : 0.28, ease: 'easeOut' } }}
+              />
+            ),
+          }))}
+          baseItemSize={44}
+          magnification={54}
+          distance={92}
+          panelHeight={58}
+          gap={4}
+          roundness={0.45}
+          bounce={false}
+          showIndicators={false}
+          accentColor="var(--accent)"
+          style={DOCK_THEME}
+        />
+      </LayoutGroup>
     </nav>
   );
 }

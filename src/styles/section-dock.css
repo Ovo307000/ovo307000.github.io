@@ -22,13 +22,16 @@
   color: var(--accent);
 }
 
-.section-dock [aria-current="location"] .dock-face,
-.section-dock .dock-item:active .dock-face {
-  box-shadow: inset 0 0 0 1px var(--accent);
+.section-dock .dock-item[aria-current="location"] {
+  z-index: 2;
 }
 
-.section-dock .dock--bottom .dock-dot {
-  top: calc(100% - 4px);
+.section-dock-highlight {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--accent);
+  border-radius: calc(var(--dock-base) * var(--dock-round) * 0.5);
+  pointer-events: none;
 }
 
 .section-dock .dock-label {

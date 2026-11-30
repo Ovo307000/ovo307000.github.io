@@ -24,6 +24,7 @@ export type DockMenuItem = {
 export type DockItemData = {
   href?: string;
   icon?: React.ReactNode;
+  overlay?: React.ReactNode;
   label?: string;
   onClick?: () => void;
   className?: string;
@@ -1121,6 +1122,7 @@ export default function Dock({
           >
             <span className="dock-tile">
               <span className="dock-face">{item.icon}</span>
+              {item.overlay}
               {showBadges && hasBadge(item.badge) ? (
                 <span className="dock-badge">{item.badge === true ? null : item.badge}</span>
               ) : null}
