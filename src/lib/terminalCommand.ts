@@ -50,7 +50,7 @@ export function acceptsTerminalArguments(command: TerminalCommand, args: string[
   });
 }
 
-export function terminalUsage(name: string, command: TerminalCommand): string {
+function terminalUsage(name: string, command: TerminalCommand): string {
   const options = (command.options ?? []).map((option) => `[${option.name}]`);
   const parameters = (command.parameters ?? []).map((parameter) =>
     parameter.required ? `<${parameter.name}>` : `[${parameter.name}]`);

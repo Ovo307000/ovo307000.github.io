@@ -28,10 +28,9 @@ Downloaded 2026-11-12 using the global `design--react-bits/scripts/rb-add.mjs` s
 
 ## TechText headings
 
-Official TS-CSS sources downloaded 2026-11-12 through the same global skill:
+Official TS-CSS source downloaded 2026-11-12 through the same global skill:
 
 - https://reactbits.dev/r/TechText-TS-CSS.json
-- https://reactbits.dev/r/ASCIIText-TS-CSS.json
 
 TechText uses Canvas2D without additional runtime dependencies. Its CSS is unmodified; the TSX has a local multiline extension with two-dimensional hit testing. `../HeroTitle.tsx` uses the metrics intro and sweep without persistent guides; `../AsciiSectionTitle.tsx` uses the assemble intro without automatic sweep. The upstream source was rechecked against the registry on 2026-11-13 and remains single-line (SHA256 DAEB82A3D54CCA43865437ED35D4059381B9A6E99D95403A37E270ABC637C05C).
 

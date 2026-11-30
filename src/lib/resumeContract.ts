@@ -1,6 +1,6 @@
 export const RESUME_FORMAT = 'staticrypt-v3';
 
-export interface PrivateEducation {
+interface PrivateEducation {
   school: string;
   major: string;
   period: string;
