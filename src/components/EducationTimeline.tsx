@@ -6,7 +6,7 @@ import { ProtectedPlaceholder } from './ProtectedPlaceholder';
 export function EducationTimeline() {
   const schools = usePrivacyAccess().profile?.education;
   return (
-    <section id="education" className="section education-section">
+    <section className="section education-section">
       <SectionHeading {...content.educationSection} />
       {!schools ? <ProtectedPlaceholder title="教育经历" target="education" /> :
       <ol className="education-timeline" aria-label="教育经历时间线">

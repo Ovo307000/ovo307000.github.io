@@ -1,0 +1,44 @@
+.section-dock .dock--bottom {
+  position: fixed;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  touch-action: pan-y;
+}
+
+.section-dock .dock-item {
+  text-decoration: none;
+}
+
+.section-dock .dock-item:focus-visible {
+  outline: none;
+}
+
+.section-dock .dock-item:focus-visible .dock-face {
+  outline-offset: -2px;
+}
+
+.section-dock .dock-face > :is(img, svg) {
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+}
+
+.section-dock [aria-current="location"] .dock-face,
+.section-dock .dock-item:active .dock-face {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.section-dock .dock--bottom .dock-dot {
+  top: calc(100% - 4px);
+}
+
+.section-dock .dock-label {
+  padding: 4px 8px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+@media (hover: none) {
+  .section-dock .dock-item:not(:focus-visible) .dock-label {
+    visibility: hidden;
+  }
+}

@@ -8,7 +8,7 @@ import { ProtectedPlaceholder } from './ProtectedPlaceholder';
 export function ContactSection() {
   const { profile, openResume } = usePrivacyAccess();
   return (
-    <section id="contact" className="section contact-section">
+    <section className="section contact-section">
       <SectionHeading {...content.contact} />
       {!profile && <div className="privacy-blocks">
         <ProtectedPlaceholder title="联系方式" target="contact" />

@@ -10,7 +10,7 @@ const projectRows = Array.from({ length: Math.ceil(projects.length / PROJECTS_PE
 
 export function ProjectsSection({ onProject }: { onProject: (id: string) => void }) {
   return (
-    <section id="projects" className="section projects-section">
+    <section className="section projects-section">
       <SectionHeading {...content.projectsSection} />
       <p className="projects-mobile-intro muted">{content.mobile.projectsIntro}</p>
       <div className="projects-grid">

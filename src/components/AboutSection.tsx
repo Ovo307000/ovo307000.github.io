@@ -5,7 +5,7 @@ import { SectionHeading } from './ui/SectionHeading';
 export function AboutSection() {
   const about = content.about;
   return (
-    <section id="about" className="section about-section">
+    <section className="section about-section">
       <SectionHeading eyebrow={about.eyebrow} title={about.title} />
       <div className="about-composition">
         <div className="about-identity">
