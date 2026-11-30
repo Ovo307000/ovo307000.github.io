@@ -7,7 +7,7 @@ import { content, projects } from '../lib/content';
 import { HeroSection } from './HeroSection';
 import { AboutSection } from './AboutSection';
 import { ProjectsSection } from './projects/ProjectsSection';
-import { ProjectCard } from './projects/ProjectCard';
+import { ProjectDetail } from './projects/ProjectCard';
 import { SkillsSection } from './SkillsSection';
 import { EducationTimeline } from './EducationTimeline';
 import { InterestsSection } from './InterestsSection';
@@ -58,9 +58,9 @@ export function Portfolio() {
       <PortfolioSections onProject={id => setTarget({ kind: 'project', id })} />
       <SectionDock sections={sections} />
       <TerminalDialog title={title} open={target !== null} onClose={privacy.closeDialog} onCloseStart={privacy.cancelUnlock}
-        className={target?.kind === 'unlock' ? 'access-dialog' : undefined}>
+        className={project ? 'project-dialog' : target?.kind === 'unlock' ? 'access-dialog' : undefined}>
         {target?.kind === 'unlock' && <ShareCodeTerminal />}
-        {project && <ProjectCard project={project} detail />}
+        {project && <ProjectDetail project={project} />}
         {target?.kind === 'resume' && privacy.urls && <ResumeViewer urls={privacy.urls} />}
       </TerminalDialog>
     </div></PrivacyAccessProvider>

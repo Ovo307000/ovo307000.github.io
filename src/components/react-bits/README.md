@@ -36,3 +36,12 @@ Official TS-CSS sources downloaded 2026-11-12 through the same global skill:
 TechText uses Canvas2D without additional runtime dependencies. Its CSS is unmodified; the TSX has a local multiline extension with two-dimensional hit testing. `../HeroTitle.tsx` uses the metrics intro and sweep without persistent guides; `../AsciiSectionTitle.tsx` uses the assemble intro without automatic sweep. The upstream source was rechecked against the registry on 2026-11-13 and remains single-line (SHA256 DAEB82A3D54CCA43865437ED35D4059381B9A6E99D95403A37E270ABC637C05C).
 
 Both adapters wait for the existing Chinese font, preserve semantic headings and plain server-rendered text without JavaScript, and use plain headings for reduced motion.
+
+## ChromaGrid and StarBorder
+
+- https://reactbits.dev/r/ChromaGrid-TS-CSS.json
+- https://reactbits.dev/r/StarBorder-TS-CSS.json
+
+The TS-CSS registry sources were checked on 2026-11-30. ChromaGrid retains the upstream pointer tracking, easing, and radial mask. The portfolio supplies its existing project covers and action content as children and keeps color on touch devices, with reduced motion, or without JavaScript.
+
+StarBorder uses the upstream TSX and CSS without additional dependencies. `../projects/ProjectAction.tsx` sets the square shape, pale green colors, 7-second orbit, soft glow, and short trail for the shared project actions.

@@ -1,16 +1,16 @@
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { content, type Project } from '../../lib/content';
-import { Button } from '../ui/button';
+import { TagList } from '../ui/TagList';
+import { ProjectAction } from './ProjectAction';
 import { ProjectCover } from './ProjectCover';
 import { ProjectContent } from './ProjectContent';
 
 const PREVIEW_TIMEOUT_MS = 5000;
 
-function ProjectPreview({ url, connectionOnly, children }: {
+function ProjectPreview({ url, connectionOnly, label }: {
   url: string;
   connectionOnly?: boolean;
-  children: ReactNode;
+  label: string;
 }) {
   const [available, setAvailable] = useState(false);
 
@@ -33,39 +33,45 @@ function ProjectPreview({ url, connectionOnly, children }: {
 
   if (!available) return null;
 
-  return (
-    <Button asChild variant="outline" className="project-preview">
-      <a href={url} target="_blank" rel="noreferrer">
-        {children}<ArrowUpRight size={16} aria-hidden="true" />
-      </a>
-    </Button>
-  );
+  return <ProjectAction href={url} icon="arrow-up-right" label={label} />;
 }
 
-function ProjectPreviews({ project }: { project: Project }) {
-  const { previewUrl, previewLabel, previewAdminUrl, previewConnectionOnly } = project;
+function ProjectLinks({ project }: { project: Project }) {
+  const { previewUrl, previewLabel, previewAdminUrl, previewConnectionOnly, repositoryUrl } = project;
   const { previewAction, adminPreviewAction } = content.projectsSection;
-  if (!previewUrl && !previewAdminUrl) return null;
 
   return (
-    <div className="project-previews">
-      {previewUrl && <ProjectPreview key={previewUrl} url={previewUrl} connectionOnly={previewConnectionOnly}>
-        {previewLabel ?? previewAction}
-      </ProjectPreview>}
-      {previewAdminUrl && <ProjectPreview key={previewAdminUrl} url={previewAdminUrl}>{adminPreviewAction}</ProjectPreview>}
+    <div className="project-links">
+      {previewUrl && <ProjectPreview key={previewUrl} url={previewUrl} connectionOnly={previewConnectionOnly}
+        label={previewLabel ?? previewAction} />}
+      {previewAdminUrl && <ProjectPreview key={previewAdminUrl} url={previewAdminUrl} label={adminPreviewAction} />}
+      {repositoryUrl && <ProjectAction href={repositoryUrl} icon="github" label="GitHub 仓库" />}
     </div>
   );
 }
 
-export function ProjectCard({ project, onOpen, detail = false }: { project: Project; onOpen?: () => void; detail?: boolean }) {
+export function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void }) {
   return (
-    <article className={`project-card ${detail ? 'project-card--detail' : 'project-card--home'}`}>
+    <article className="project-card project-card--home chroma-card">
+      <ProjectCover project={project} chroma />
+      <div className="project-card-body">
+        <p className="project-teaser">{project.teaser}</p>
+        <TagList tags={project.technologies} />
+        <div className="project-actions">
+          <ProjectAction icon="file" label={content.mobile.detailAction}
+            accessibleLabel={`${content.mobile.detailAction} · ${project.name}`} onClick={onOpen} />
+          <ProjectLinks project={project} />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function ProjectDetail({ project }: { project: Project }) {
+  return (
+    <article className="project-card project-card--detail">
       <ProjectCover project={project} />
-      <ProjectContent project={project} teaser={!detail && <div className="project-teaser"><p className="muted">{project.type}</p><p>{project.teaser}</p></div>}>
-        {!detail && <ProjectPreviews project={project} />}
-      </ProjectContent>
-      {!detail && <button className="project-desktop-trigger" type="button" onClick={onOpen} aria-label={`查看 ${project.name} 项目详情`} />}
-      {!detail && <Button className="project-mobile-trigger" variant="outline" onClick={onOpen}>{content.mobile.detailAction}<ArrowRight size={16} aria-hidden="true" /></Button>}
+      <ProjectContent project={project} />
     </article>
   );
 }

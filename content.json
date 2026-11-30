@@ -65,7 +65,7 @@
       "previewLabel": "客户端预览",
       "previewAdminUrl": "https://resume-sky-admin.pages.dev/",
       "practiceLabel": "部署与维护",
-      "teaser": "餐饮管理后台与点餐小程序；Java 开发、容器部署与日常维护。",
+      "teaser": "面向餐饮商家和点餐用户，支持菜品、套餐和订单管理，以及小程序点餐与支付。用 Docker Compose 编排服务，并通过 Nginx 反向代理。",
       "coverBrand": "苍穹外卖", "coverHeadline": "餐饮管理与点餐"
     },
     {
@@ -92,7 +92,7 @@
       "previewLabel": "租客端预览",
       "previewAdminUrl": "https://resume-lease-admin.pages.dev/",
       "practiceLabel": "部署与维护",
-      "teaser": "房源管理与移动端租赁业务；Java 开发与多服务部署。",
+      "teaser": "为租客提供找房、看房预约和租约管理，后台负责房源与租赁业务。用 Docker Compose 部署，并用 Shell 脚本处理备份和日志清理。",
       "coverBrand": "尚庭公寓", "coverHeadline": "房源 · 预约 · 租约"
     },
     {
@@ -105,7 +105,7 @@
       "repositoryUrl": "https://github.com/Ovo307000/pawlink", "practiceLabel": "工程实践",
       "previewUrl": "https://resume-pawlink.solowzl.workers.dev/animals",
       "previewConnectionOnly": true,
-      "teaser": "TypeScript Web 应用，涵盖动物信息、领养申请与用户管理。",
+      "teaser": "面向动物救助与领养，支持发布动物信息、提交领养申请和管理员审核。使用 Next.js、TypeScript 和 Prisma 实现业务流程，数据存储在 PostgreSQL。",
       "coverBrand": "PawLink", "coverHeadline": "用领养替代购买"
     },
     {
@@ -117,7 +117,7 @@
       "technologies": ["Lua", "C++", "ASI", "原生插件", "模组开发", "分析记录"],
       "repositoryUrl": "https://github.com/Ovo307000/kcd2-mods", "practiceLabel": "工作区实践",
       "previewUrl": null,
-      "teaser": "Lua 与原生插件方向的模组开发、分析和验证工作区。",
+      "teaser": "围绕《天国：拯救 2》开展 Lua 模组和 C++ 原生 ASI 插件实践。工作区整理代码、分析记录和参考资料，并记录模组装载、验证与打包流程。",
       "coverBrand": "KCD II", "coverHeadline": "模组开发工作区"
     }
   ],
