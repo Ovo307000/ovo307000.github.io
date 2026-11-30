@@ -124,15 +124,15 @@
   "skillsSection": {
     "eyebrow": "$ cat ./skills.conf",
     "title": "技术能力",
-    "description": "应用与 Web 开发、系统与容器部署，以及数据服务和模组实践。"
+    "description": "从业务功能开发到服务部署与排障，主要实践方向是 Java、TypeScript 和 Linux。也会用脚本处理重复的维护工作，并持续探索游戏模组开发。"
   },
   "skills": [
-    {"number": "03", "title": "系统与脚本", "tools": ["Linux", "Shell", "Python", "crontab"], "description": "用户与权限、进程和磁盘管理；编写部署、定时任务与日志监控脚本。", "icon": "terminal"},
-    {"number": "04", "title": "容器与部署", "tools": ["Docker", "Compose", "Nginx", "Tomcat"], "description": "构建镜像，编排多服务应用，配置反向代理与运行环境。", "icon": "container"},
-    {"number": "05", "title": "数据与云服务", "tools": ["MySQL", "Redis", "MinIO", "OSS / S3"], "description": "数据库操作与备份；有阿里云、AWS 和 Cloudflare 配置实践。", "icon": "database"},
-    {"number": "01", "title": "应用开发", "tools": ["Java", "Maven", "SQL", "Git"], "description": "通过手写 Java 项目积累业务开发实践，能结合配置与日志排查运行问题。", "icon": "code"},
-    {"number": "02", "title": "Web 开发", "tools": ["TypeScript", "React", "Next.js", "Prisma"], "description": "PawLink 项目涵盖用户界面、服务端功能与数据访问结构。", "icon": "code"},
-    {"number": "06", "title": "模组实践", "tools": ["Lua", "C++", "ASI", "Git"], "description": "在模组工作区中组织脚本、原生插件方向及分析验证资料。", "icon": "gamepad-2"}
+    {"number": "03", "title": "系统与脚本", "tools": ["Linux", "Shell", "Python", "crontab"], "description": "在 Linux 上管理用户权限、进程和磁盘，结合服务状态与日志定位运行异常。用 Shell 和 crontab 自动执行部署检查、日志切割与数据库备份。", "icon": "terminal"},
+    {"number": "04", "title": "容器与部署", "tools": ["Docker", "Compose", "Nginx", "Tomcat"], "description": "为苍穹外卖和尚庭公寓编写 Docker 部署配置，用 Compose 统一启停应用和依赖服务。配置 Nginx 反向代理与静态资源访问，并调整 Tomcat 连接参数。", "icon": "container"},
+    {"number": "05", "title": "数据与云服务", "tools": ["MySQL", "Redis", "MinIO", "OSS / S3"], "description": "在项目中配置 MySQL、Redis 和 MinIO，处理数据库备份和文件存储。做过阿里云、AWS 和 Cloudflare 配置，涉及 OSS / S3 对象存储与 CDN 加速。", "icon": "database"},
+    {"number": "01", "title": "应用开发", "tools": ["Java", "Maven", "SQL", "Git"], "description": "在手写 Java 项目中开发外卖订单、公寓预约和租约管理等业务。使用 Maven 管理项目依赖，结合应用配置和日志排查运行问题。", "icon": "code"},
+    {"number": "02", "title": "Web 开发", "tools": ["TypeScript", "React", "Next.js", "Prisma"], "description": "在 PawLink 中用 Next.js、React 和 TypeScript 实现动物信息发布、领养申请和管理员审核。用 Prisma 和 PostgreSQL 组织数据访问，按业务拆分组件与服务端操作，并配置类型检查和测试。", "icon": "code"},
+    {"number": "06", "title": "模组实践", "tools": ["Lua", "C++", "ASI", "Git"], "description": "围绕《天国：拯救 2》实践 Lua 脚本和 C++ 原生 ASI 插件开发。按用途整理玩法分析、代码与参考资料，并记录模组装载、验证和打包步骤。", "icon": "gamepad-2"}
   ],
   "about": {
     "eyebrow": "$ whoami --about",
