@@ -36,16 +36,15 @@ function ProjectPreview({ url, connectionOnly, label }: {
   return <ProjectAction href={url} icon="arrow-up-right" label={label} />;
 }
 
-function ProjectLinks({ project }: { project: Project }) {
-  const { previewUrl, previewLabel, previewAdminUrl, previewConnectionOnly, repositoryUrl } = project;
+function ProjectPreviews({ project }: { project: Project }) {
+  const { previewUrl, previewLabel, previewAdminUrl, previewConnectionOnly } = project;
   const { previewAction, adminPreviewAction } = content.projectsSection;
 
   return (
-    <div className="project-links">
+    <div className="project-action-row">
       {previewUrl && <ProjectPreview key={previewUrl} url={previewUrl} connectionOnly={previewConnectionOnly}
         label={previewLabel ?? previewAction} />}
       {previewAdminUrl && <ProjectPreview key={previewAdminUrl} url={previewAdminUrl} label={adminPreviewAction} />}
-      {repositoryUrl && <ProjectAction href={repositoryUrl} icon="github" label="GitHub 仓库" />}
     </div>
   );
 }
@@ -58,9 +57,12 @@ export function ProjectCard({ project, onOpen }: { project: Project; onOpen: () 
         <p className="project-teaser">{project.teaser}</p>
         <TagList tags={project.technologies} />
         <div className="project-actions">
-          <ProjectAction icon="file" label={content.mobile.detailAction}
-            accessibleLabel={`${content.mobile.detailAction} · ${project.name}`} onClick={onOpen} />
-          <ProjectLinks project={project} />
+          <div className="project-action-row">
+            <ProjectAction icon="file" label={content.mobile.detailAction}
+              accessibleLabel={`${content.mobile.detailAction} · ${project.name}`} onClick={onOpen} />
+            {project.repositoryUrl && <ProjectAction href={project.repositoryUrl} icon="github" label="GitHub 仓库" />}
+          </div>
+          <ProjectPreviews project={project} />
         </div>
       </div>
     </article>

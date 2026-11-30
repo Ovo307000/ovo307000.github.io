@@ -43,4 +43,4 @@ Both adapters wait for the existing Chinese font, preserve semantic headings and
 
 The TS-CSS registry sources were checked on 2026-11-30. ChromaGrid retains the upstream pointer tracking, easing, and radial mask. The portfolio supplies its existing project covers and action content as children and keeps color on touch devices, with reduced motion, or without JavaScript.
 
-StarBorder uses the upstream TSX and CSS without additional dependencies. `../projects/ProjectAction.tsx` sets the square shape, pale green colors, 7-second orbit, soft glow, and short trail for the shared project actions.
+StarBorder uses the upstream TSX and CSS without additional dependencies. `../projects/ProjectAction.tsx` applies the pale green 7-second orbit to the primary project detail button. Detail, preview, and repository buttons share the site Button component and its corner radius.

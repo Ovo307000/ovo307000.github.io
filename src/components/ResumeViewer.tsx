@@ -12,10 +12,10 @@ function ZoomControls({ scale, zoomIn, zoomOut, canZoomIn, canZoomOut, fit }: {
 }) {
   return (
     <div className="pdf-zoom-controls" aria-label="Preview zoom controls" title="Ctrl + wheel to zoom">
-      <button type="button" className="pdf-zoom-button" aria-label="Zoom out" title="Zoom out" disabled={!canZoomOut} onClick={zoomOut}><Minus size={16} aria-hidden="true" /></button>
+      <Button variant="subtle" size="small" className="pdf-zoom-button" aria-label="Zoom out" title="Zoom out" disabled={!canZoomOut} onClick={zoomOut}><Minus size={16} aria-hidden="true" /></Button>
       <span className="pdf-scale" aria-live="polite">{Math.round(scale * 100)}%</span>
-      <button type="button" className="pdf-zoom-button" aria-label="Zoom in" title="Zoom in" disabled={!canZoomIn} onClick={zoomIn}><Plus size={16} aria-hidden="true" /></button>
-      <button type="button" className="pdf-fit-button" title="Fit page width" onClick={fit}>Fit width</button>
+      <Button variant="subtle" size="small" className="pdf-zoom-button" aria-label="Zoom in" title="Zoom in" disabled={!canZoomIn} onClick={zoomIn}><Plus size={16} aria-hidden="true" /></Button>
+      <Button variant="subtle" size="small" className="pdf-fit-button" title="Fit page width" onClick={fit}>Fit width</Button>
     </div>
   );
 }

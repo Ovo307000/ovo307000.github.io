@@ -4,6 +4,7 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Button } from '../ui/button';
 
 import './Dock.css';
 
@@ -481,8 +482,9 @@ function DockMenu({
               const lit = index === active && !blink;
               const submenu = Boolean(row.items?.length);
               return (
-                <button
+                <Button
                   key={index}
+                  variant="unstyled"
                   ref={node => {
                     rowRefs.current[index] = node;
                   }}
@@ -517,7 +519,7 @@ function DockMenu({
                       <ChevronGlyph />
                     </span>
                   ) : null}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -1068,10 +1070,12 @@ export default function Dock({
         if (item?.separator) {
           return <span key={index} className="dock-separator" aria-hidden="true" />;
         }
-        const Item = item.href ? 'a' : 'button';
+        const Item = item.href ? 'a' : Button;
+        const buttonProps = item.href ? {} : { variant: 'unstyled' as const };
         return (
           <Item
             key={index}
+            {...buttonProps}
             ref={(node: DockControl | null) => {
               itemRefs.current[index] = node;
             }}

@@ -1,5 +1,6 @@
 import StarBorder from '../react-bits/StarBorder';
 import { Icon } from '../ui/Icon';
+import { Button, BUTTON_CORNER_RADIUS } from '../ui/button';
 
 const appearance = {
   className: 'project-action',
@@ -9,7 +10,7 @@ const appearance = {
   glow: 0.5,
   trailLength: 0.35,
   sparkle: true,
-  radius: 0,
+  radius: BUTTON_CORNER_RADIUS,
   backgroundColor: 'var(--surface)',
   textColor: 'var(--accent)',
   borderColor: 'var(--border)'
@@ -24,8 +25,15 @@ export function ProjectAction({ icon, label, href, onClick, accessibleLabel }: P
   const children = <><Icon name={icon} /><span>{label}</span></>;
 
   if (href !== undefined) {
-    return <StarBorder as="a" {...appearance} href={href} target="_blank" rel="noreferrer">{children}</StarBorder>;
+    return (
+      <Button asChild variant="outline" size="project" className="project-action">
+        <a href={href} target="_blank" rel="noreferrer">{children}</a>
+      </Button>
+    );
   }
 
-  return <StarBorder {...appearance} onClick={onClick} aria-label={accessibleLabel}>{children}</StarBorder>;
+  return (
+    <StarBorder as={Button} variant="project-primary" size="project" {...appearance}
+      onClick={onClick} aria-label={accessibleLabel}>{children}</StarBorder>
+  );
 }

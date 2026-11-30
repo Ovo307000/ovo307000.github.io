@@ -1,6 +1,7 @@
 // Adapted from CupertinoUI's free WindowControls (MIT); see CUPERTINO-LICENSE.txt.
 import type { ButtonHTMLAttributes } from 'react';
 import { Minimize2, X } from 'lucide-react';
+import { Button } from './button';
 
 interface WindowControlsProps {
   onClose?: () => void;
@@ -10,9 +11,9 @@ interface WindowControlsProps {
 
 function WindowControlButton({ className, children, ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button type="button" className={`window-control ${className}`} {...props}>
+    <Button variant="unstyled" className={`window-control ${className}`} {...props}>
       <span className="window-control-dot">{children}</span>
-    </button>
+    </Button>
   );
 }
 
