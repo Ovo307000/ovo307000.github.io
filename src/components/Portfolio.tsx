@@ -21,7 +21,7 @@ import type { PortfolioDialog } from '../lib/portfolioDialog';
 function PortfolioSections({ onProject }: { onProject: (id: string) => void }) {
   return <>
     <main id="main">
-      <SectionReveal><HeroSection /></SectionReveal>
+      <SectionReveal distance={0}><HeroSection /></SectionReveal>
       <SectionReveal><AboutSection /></SectionReveal>
       <SectionReveal><ProjectsSection onProject={onProject} /></SectionReveal>
       <SectionReveal><SkillsSection /></SectionReveal>

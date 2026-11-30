@@ -1,6 +1,15 @@
-.hero { position: relative; display: flex; flex-direction: column; gap: 40px; padding: 32px var(--page-gutter) 80px; border-bottom: 1px solid var(--border); }
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  gap: 40px;
+  padding: 32px var(--page-gutter) 80px;
+  border-bottom: 1px solid var(--border);
+}
 .hero .hero-command { font-size: 15px; line-height: 26px; }
-.hero-composition { display: flex; align-items: center; gap: 56px; position: relative; }
+.hero-composition { display: flex; flex: 1; align-items: center; gap: 56px; position: relative; }
 .hero-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 24px; }
 .hero-heading { font-size: 68px; line-height: 88px; }
 .hero-summary { font-size: 16px; line-height: 28px; color: var(--secondary); }
