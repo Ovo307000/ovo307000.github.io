@@ -58,6 +58,8 @@
 .terminal-input-row > .terminal-completion-status { grid-column: 1 / -1; white-space: normal; overflow-wrap: anywhere; color: var(--muted); font: 12px/20px var(--font-mono); }
 .terminal-response { margin-top: 8px; }
 .ascii-reveal { position: relative; }
+.dialog-reveal, .dialog-reveal > .ascii-reveal-content { height: 100%; }
+.portfolio-dialog[data-opening] .dialog-reveal > .ascii-reveal-content { clip-path: inset(0 100% 0 0); }
 .terminal-result { width: max-content; max-width: 100%; }
 .ascii-reveal-canvas, .ascii-reveal-source { position: absolute; inset: 0 auto auto 0; width: 100%; pointer-events: none; }
 .ascii-reveal-canvas { display: block; z-index: 1; visibility: hidden; }
@@ -74,6 +76,7 @@
 .portfolio-dialog::backdrop { background: #000; opacity: 1; transition: opacity 200ms ease-out; }
 .portfolio-dialog[data-closing]::backdrop { opacity: 0; }
 @starting-style { .portfolio-dialog[open]::backdrop { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .portfolio-dialog::backdrop { transition: none; } }
 .portfolio-dialog .terminal-window { height: min(820px, calc(100dvh - 48px)); }
 .portfolio-dialog[data-maximized='true'] { width: 100vw; height: 100dvh; }
 .portfolio-dialog[data-maximized='true'] .terminal-window { height: 100%; border-radius: 0; }

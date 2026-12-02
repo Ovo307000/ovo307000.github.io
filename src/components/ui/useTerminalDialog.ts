@@ -3,6 +3,10 @@ import { useAnimate, useReducedMotion } from 'motion/react';
 
 type WindowAnimate = ReturnType<typeof useAnimate>[1];
 type DialogReference = RefObject<HTMLDialogElement | null>;
+type EntryMotion = {
+  animation: ReturnType<WindowAnimate>;
+  from: ReturnType<typeof launchFrame>;
+};
 
 function finishMotion(element: HTMLElement) {
   for (const animation of element.getAnimations()) { animation.finish(); }
@@ -22,26 +26,48 @@ function launchFrame(element: HTMLElement, source: DOMRect | null) {
 }
 
 function useDialogEntry(open: boolean, dialog: DialogReference, animate: WindowAnimate,
-  reduced: boolean | null, source: RefObject<DOMRect | null>, closing: RefObject<boolean>) {
-  useEffect(() => {
+  reduced: boolean | null, source: RefObject<DOMRect | null>) {
+  const [entered, setEntered] = useState(false);
+  const opening = useRef<EntryMotion | null>(null);
+
+  useLayoutEffect(() => {
     const element = dialog.current;
+    if (!open) { setEntered(false); }
     if (!open || !element || element.open) { return; }
     source.current = document.activeElement?.getBoundingClientRect() ?? null;
-    closing.current = false;
     element.removeAttribute('data-closing');
+    element.style.removeProperty('opacity');
+    element.style.removeProperty('transform');
     element.showModal();
     element.querySelector<HTMLInputElement>('input[autofocus]')?.focus({ preventScroll: true });
-    const from = reduced ? { x: 0, y: 0, scaleX: 1, scaleY: 1 } : launchFrame(element, source.current);
-    const entry = animate(element, {
-      opacity: [reduced ? 1 : 0, 1], x: [from.x, 0], y: [from.y, 0],
+    if (reduced) { setEntered(true); return; }
+
+    const from = launchFrame(element, source.current);
+    // Set the launch frame before Motion's first scheduled render.
+    element.style.opacity = '0';
+    element.style.transform = `translate(${from.x}px, ${from.y}px) scale(${from.scaleX}, ${from.scaleY})`;
+    const animation = animate(element, {
+      opacity: [0, 1], x: [from.x, 0], y: [from.y, 0],
       scaleX: [from.scaleX, 1], scaleY: [from.scaleY, 1],
-    }, { type: 'spring', duration: reduced ? 0 : .36, bounce: .08 });
-    return () => { entry.stop(); };
-  }, [open, dialog, animate, reduced, source, closing]);
+    }, { type: 'spring', duration: .36, bounce: .08 });
+    opening.current = { animation, from };
+    void animation.then(() => {
+      if (opening.current?.animation !== animation || !element.open) { return; }
+      opening.current = null;
+      setEntered(true);
+    });
+    return () => {
+      if (opening.current?.animation !== animation) { return; }
+      opening.current = null;
+      animation.stop();
+    };
+  }, [open, dialog, animate, reduced, source]);
+
+  return { entered, opening };
 }
 
 function useMaximizedWindow(dialog: DialogReference, animate: WindowAnimate,
-  reduced: boolean | null, closing: RefObject<boolean>) {
+  reduced: boolean | null, entered: boolean) {
   const [maximized, setMaximized] = useState(false);
   const previousBounds = useRef<DOMRect | null>(null);
   useLayoutEffect(() => {
@@ -58,7 +84,7 @@ function useMaximizedWindow(dialog: DialogReference, animate: WindowAnimate,
   }, [maximized, dialog, animate, reduced]);
   function toggleMaximized() {
     const element = dialog.current;
-    if (!element?.open || closing.current) { return; }
+    if (!element?.open || !entered || element.hasAttribute('data-closing')) { return; }
     finishMotion(element);
     previousBounds.current = element.getBoundingClientRect();
     setMaximized(value => !value);
@@ -66,14 +92,12 @@ function useMaximizedWindow(dialog: DialogReference, animate: WindowAnimate,
   return { maximized, toggleMaximized, reset: () => setMaximized(false) };
 }
 
-function useDialogVisibility(open: boolean, dialog: DialogReference,
-    closing: RefObject<boolean>, reset: () => void) {
+function useDialogVisibility(open: boolean, dialog: DialogReference, reset: () => void) {
   useEffect(() => {
     const element = dialog.current;
     if (open || !element?.open) { return; }
     finishMotion(element);
     element.close();
-    closing.current = false;
     reset();
   }, [open, dialog]);
   useEffect(() => {
@@ -84,24 +108,31 @@ function useDialogVisibility(open: boolean, dialog: DialogReference,
 
 export function useTerminalDialog(open: boolean, onClose: () => void, onCloseStart?: () => void) {
   const [dialog, animate] = useAnimate<HTMLDialogElement>();
-  const closing = useRef(false);
+  const [closing, setClosing] = useState(false);
   const source = useRef<DOMRect | null>(null);
   const reduced = useReducedMotion();
-  const size = useMaximizedWindow(dialog, animate, reduced, closing);
-  useDialogEntry(open, dialog, animate, reduced, source, closing);
-  useDialogVisibility(open, dialog, closing, size.reset);
+  const { entered, opening } = useDialogEntry(open, dialog, animate, reduced, source);
+  const size = useMaximizedWindow(dialog, animate, reduced, entered);
+  useDialogVisibility(open, dialog, size.reset);
+
   async function close() {
     const element = dialog.current;
-    if (!element?.open || closing.current) { return; }
-    closing.current = true;
-    onCloseStart?.();
-    finishMotion(element);
+    if (!element?.open || element.hasAttribute('data-closing')) { return; }
     element.setAttribute('data-closing', 'true');
-    const target = reduced ? { x: 0, y: 0, scaleX: 1, scaleY: 1 } : launchFrame(element, source.current);
+    setClosing(true);
+    onCloseStart?.();
+    const interrupted = opening.current;
+    opening.current = null;
+    if (interrupted) { interrupted.animation.stop(); }
+    else { finishMotion(element); }
+    const target = reduced ? { x: 0, y: 0, scaleX: 1, scaleY: 1 }
+      : interrupted?.from ?? launchFrame(element, source.current);
     await animate(element, { ...target, opacity: 0 }, { duration: reduced ? 0 : .22, ease: [.4, 0, 1, 1] });
+    if (!element.open) { return; }
     element.close();
     size.reset();
+    setClosing(false);
     onClose();
   }
-  return { dialog, close, maximized: size.maximized, toggleMaximized: size.toggleMaximized };
+  return { dialog, close, entered, closing, maximized: size.maximized, toggleMaximized: size.toggleMaximized };
 }

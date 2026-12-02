@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { usePrivateResume } from './usePrivateResume';
 import type { PortfolioDialog, ProtectedSection } from '../lib/portfolioDialog';
@@ -18,30 +18,34 @@ function requestUnlock(section: ProtectedSection, returnTarget: RefObject<Protec
   access.showUnlock();
 }
 
-async function finishUnlock(code: string, returnTarget: RefObject<ProtectedSection>, setTarget: SetTarget, access: Access): Promise<boolean> {
-  if (!await access.unlock(code)) { return false; }
-  if (returnTarget.current === 'resume') { setTarget({ kind: 'resume' }); }
-  else {
-    setTarget(null);
-    requestAnimationFrame(() => document.getElementById(returnTarget.current)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
-  }
-  return true;
-}
-
 export function usePortfolioPrivacy(setTarget: SetTarget) {
   const access = usePrivateResume();
   const returnTarget = useRef<ProtectedSection>('contact');
+  const [scrollAfterClose, setScrollAfterClose] = useState<ProtectedSection | null>(null);
   const { phase, busy, error, urls } = access.state;
   const request = (section: ProtectedSection = 'contact') => requestUnlock(section, returnTarget, setTarget, access);
+  async function finishUnlock(code: string): Promise<boolean> {
+    if (!await access.unlock(code)) { return false; }
+    const section = returnTarget.current;
+    if (section === 'resume') { setTarget({ kind: 'resume' }); }
+    else { setScrollAfterClose(section); }
+    return true;
+  }
+  function closeDialog() {
+    if (phase === 'unlock') { access.lock(); }
+    setTarget(null);
+    if (!scrollAfterClose) { return; }
+    setScrollAfterClose(null);
+    requestAnimationFrame(() => document.getElementById(scrollAfterClose)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  }
   const value: PrivacyAccessValue = {
     profile: urls?.profile ?? null, phase, busy, error,
     requestUnlock: request,
-    finishUnlock: (code) => finishUnlock(code, returnTarget, setTarget, access),
+    finishUnlock,
     openResume: () => request('resume'),
     lock: access.lock,
   };
-  return { value, urls,
-    cancelUnlock: () => { if (access.state.phase === 'unlock') { access.lock(); } },
-    closeDialog: () => { if (access.state.phase === 'unlock') { access.lock(); } setTarget(null); },
+  return { value, urls, dismiss: scrollAfterClose !== null, closeDialog,
+    cancelUnlock: () => { if (phase === 'unlock') { access.lock(); } },
   };
 }
