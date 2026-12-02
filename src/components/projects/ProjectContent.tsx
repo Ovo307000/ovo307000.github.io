@@ -1,6 +1,7 @@
 import { content, type Project } from '../../lib/content';
 import { assets } from '../../lib/assets';
 import { TagList } from '../ui/TagList';
+import { ProjectMedia } from './ProjectMedia';
 
 function PracticeList({ title, items }: { title: string; items: string[] }) {
   return (
@@ -18,6 +19,7 @@ export function ProjectContent({ project }: { project: Project }) {
       <PracticeList title={content.projectsSection.developmentLabel} items={project.developmentHighlights} />
       <PracticeList title={project.practiceLabel} items={project.highlights} />
       <TagList tags={project.technologies} />
+      <ProjectMedia projectId={project.id} />
     </div>
   );
 }
