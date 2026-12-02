@@ -6,7 +6,7 @@ export function InterestsSection() {
   return (
     <section className="section interests-section">
       <SectionHeading {...content.interestsSection} />
-      <div className="interests-grid">{content.interests.map(item => <DirectoryItem key={item.number} item={item} className="interest-item" />)}</div>
+      <div className="interests-grid">{content.interests.map(item => <DirectoryItem key={item.number} item={item} />)}</div>
     </section>
   );
 }

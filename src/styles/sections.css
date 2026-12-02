@@ -69,10 +69,11 @@
   .about-section .section-heading { gap: 16px; }
   .about-composition { gap: 32px; }
   .about-features { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .about-features h3 { font-size: 24px; line-height: 36px; }
   .skills-section { border: 0; }
   .skills-section .section-description { display: none; }
   .skills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+  .directory-item h3 { font-size: 24px; line-height: 36px; }
+  .skills-grid .directory-item h3 { font-size: 18px; line-height: 28px; }
   .education-section, .education-section .section-heading { gap: 24px; }
   .education-timeline { display: flex; flex-direction: column; }
   .education-stop { gap: 12px; }
@@ -83,10 +84,6 @@
   .interests-section { border: 0; }
   .interests-section .section-description { display: none; }
   .interests-grid { display: flex; flex-direction: column; gap: 24px; }
-  .interest-item { display: grid; grid-template-columns: 24px 1fr; column-gap: 16px; row-gap: 8px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
-  .interest-item .directory-item-heading { grid-column: 1; grid-row: 1 / 4; padding: 0; border: 0; align-items: flex-start; }
-  .interest-item .directory-item-heading .mono { display: none; }
-  .interest-item h3, .interest-item > p, .interest-item > .tags { grid-column: 2; }
   .contact-section, .contact-section .section-heading { gap: 16px; }
   .contact-section .section-description { display: none; }
   .contact-protected-actions { grid-template-columns: minmax(0, 1fr); }
