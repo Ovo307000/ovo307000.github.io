@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import type { KeyboardEvent, ReactNode } from 'react';
+import type { KeyboardEvent, ReactNode, RefObject } from 'react';
 import { TerminalEmulator } from './TerminalEmulator';
 import type { ConsoleHandle } from './TerminalEmulator';
 import { createTerminalShell } from '../lib/terminalShell';
@@ -8,20 +8,21 @@ import { TerminalCode } from './TerminalCode';
 import { TerminalAnsi } from './TerminalAnsi';
 import { useTerminalFeedback } from './useTerminalFeedback';
 import { usePrivacyAccess } from './PrivacyAccess';
+import { AsciiReveal } from './canvas-ui/AsciiReveal';
+import type { TerminalResult } from '../lib/terminalCommand';
 
 interface TerminalConsoleProps { intro: ReactNode }
 
-function submitCommand(terminal: ConsoleHandle | null, shell: ReturnType<typeof createTerminalShell>, directory: string, input: HTMLInputElement) {
+function submitCommand(terminal: ConsoleHandle | null, shell: ReturnType<typeof createTerminalShell>, directory: string,
+  input: HTMLInputElement, publish: (result: TerminalResult) => void) {
   if (!terminal || !input.value.trim()) { return; }
   const command = input.value;
   const prompt = directory === '~' ? '$' : `${directory} $`;
   const sensitive = /^\s*unlock\s+\S/.test(command) && !/^\s*unlock\s+(?:-h|--help)\s*$/.test(command);
   if (sensitive) { terminal.pushToStdout(<TerminalAnsi text={`${terminalColors.green(prompt)} unlock ••••••`} />); }
   else { terminal.pushToStdout(<TerminalAnsi text={`${terminalColors.green(prompt)} ${command}`} />, { rawInput: command }); }
-  const result = shell.execute(command);
-  if (result) { terminal.pushToStdout(typeof result === 'object' ? <TerminalCode output={result} /> : <TerminalAnsi text={result} />); }
+  publish(shell.execute(command));
   terminal.clearInput();
-  terminal.scrollToBottom();
 }
 
 function completeInput(terminal: ConsoleHandle | null, shell: ReturnType<typeof createTerminalShell>, input: HTMLInputElement) {
@@ -35,12 +36,13 @@ function completeInput(terminal: ConsoleHandle | null, shell: ReturnType<typeof 
   return false;
 }
 
-function handleConsoleKey(event: KeyboardEvent<HTMLDivElement>, terminal: ConsoleHandle | null, shell: ReturnType<typeof createTerminalShell>, directory: string) {
+function handleConsoleKey(event: KeyboardEvent<HTMLDivElement>, terminal: ConsoleHandle | null,
+  shell: ReturnType<typeof createTerminalShell>, submit: (input: HTMLInputElement) => void) {
   if (!(event.target instanceof HTMLInputElement)) { return; }
   if (event.key === 'Enter') {
     event.preventDefault();
     event.stopPropagation();
-    submitCommand(terminal, shell, directory, event.target);
+    submit(event.target);
     return false;
   }
   if (event.key !== 'Tab' || event.shiftKey) { return; }
@@ -48,9 +50,31 @@ function handleConsoleKey(event: KeyboardEvent<HTMLDivElement>, terminal: Consol
   return completeInput(terminal, shell, event.target);
 }
 
+function useCommandOutput(terminal: RefObject<ConsoleHandle | null>, introSweep: AbortController) {
+  const latestSweep = useRef<AbortController>(null);
+  return (result: TerminalResult) => {
+    introSweep.abort();
+    latestSweep.current?.abort();
+    const console = terminal.current;
+    if (!console) { return; }
+    if (result) {
+      const activity = new AbortController();
+      latestSweep.current = activity;
+      console.pushToStdout(
+        <AsciiReveal cue={activity.signal} duration={0.3} className="terminal-result">
+          {typeof result === 'object' ? <TerminalCode output={result} /> : <TerminalAnsi text={result} />}
+        </AsciiReveal>,
+      );
+    }
+    console.scrollToBottom();
+  };
+}
+
 function useConsoleInput() {
   const root = useRef<HTMLDivElement>(null);
   const consoleRef = useRef<ConsoleHandle>(null);
+  const [introSweep] = useState(() => new AbortController());
+  const publishResult = useCommandOutput(consoleRef, introSweep);
   const privacy = usePrivacyAccess();
   const privacyRef = useRef(privacy);
   const attempt = useRef(0);
@@ -64,8 +88,7 @@ function useConsoleInput() {
         void privacyRef.current.finishUnlock(code).then((success) => {
           if (currentAttempt !== attempt.current) { return; }
           const message = success ? 'Access granted.' : 'Access denied. Check the share code and try again.';
-          consoleRef.current?.pushToStdout(<TerminalAnsi text={message} />);
-          consoleRef.current?.scrollToBottom();
+          publishResult(message);
         });
       }, lock: () => privacyRef.current.lock(),
     }));
@@ -79,24 +102,26 @@ function useConsoleInput() {
       if (event.key === 'Escape') {
         attempt.current++;
         privacy.lock();
-        consoleRef.current?.pushToStdout(<TerminalAnsi text="Unlock cancelled." />);
+        publishResult('Unlock cancelled.');
       }
       event.preventDefault(); event.stopPropagation(); return;
     }
     if (event.nativeEvent.isComposing) { event.stopPropagation(); return; }
-    const noMatch = handleConsoleKey(event, consoleRef.current, shell, directory);
+    const noMatch = handleConsoleKey(event, consoleRef.current, shell,
+      input => submitCommand(consoleRef.current, shell, directory, input, publishResult));
     if (noMatch !== undefined) { feedback.setNoMatch(noMatch); }
     if (noMatch) { consoleRef.current?.scrollToBottom(); }
   }
-  return { root, consoleRef, directory, complete, feedback: feedback.display };
+  return { root, consoleRef, directory, complete, introSweep: introSweep.signal, feedback: feedback.display };
 }
 
 export function TerminalConsole({ intro }: TerminalConsoleProps) {
-  const { root, consoleRef, directory, complete, feedback } = useConsoleInput();
+  const { root, consoleRef, directory, complete, introSweep, feedback } = useConsoleInput();
   useLayoutEffect(() => { root.current?.querySelector('input')?.setAttribute('aria-label', 'Terminal command'); }, [root]);
   return (
     <div ref={root} className="terminal-console" lang="en" onKeyDownCapture={complete}>
-      <TerminalEmulator terminalRef={consoleRef} intro={intro} prompt={directory === '~' ? '$' : `${directory} $`} />
+      <TerminalEmulator terminalRef={consoleRef} prompt={directory === '~' ? '$' : `${directory} $`}
+        intro={<AsciiReveal cue={introSweep} duration={0.7} className="terminal-intro" whenVisible>{intro}</AsciiReveal>} />
       {feedback}
     </div>
   );

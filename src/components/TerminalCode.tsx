@@ -1,5 +1,4 @@
 import { Fragment, useEffect, useState } from 'react';
-import type { CSSProperties } from 'react';
 import type { ThemedToken } from 'shiki/types';
 import type { TerminalFile } from '../lib/terminalFiles';
 import { TerminalAnsi } from './TerminalAnsi';
@@ -18,16 +17,15 @@ function useHighlight(output: TerminalFile) {
   return tokens;
 }
 
-export function TerminalCode({ output, animate = false }: { output: TerminalFile; animate?: boolean }) {
+export function TerminalCode({ output }: { output: TerminalFile }) {
   const tokens = useHighlight(output);
   if (!output.language) { return <pre className="terminal-code"><TerminalAnsi text={output.text} /></pre>; }
   const lines: ThemedToken[][] = tokens ?? output.text.split('\n').map(content => [{ content, offset: 0 }]);
   return (
-    <pre className={`terminal-code${animate ? ' terminal-code-intro' : ''}`}><code>
+    <pre className="terminal-code"><code>
       {lines.map((line, index) => <Fragment key={index}>
-        <span className="terminal-code-line" style={{ '--line-order': index } as CSSProperties}>
-          {line.map((token, position) => <span key={position} style={{ color: token.color }}>{token.content}</span>)}
-        </span>{index < lines.length - 1 ? '\n' : null}
+        {line.map((token, position) => <span key={position} style={{ color: token.color }}>{token.content}</span>)}
+        {index < lines.length - 1 ? '\n' : null}
       </Fragment>)}
     </code></pre>
   );

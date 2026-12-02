@@ -3,5 +3,4 @@
 .protected-scramble { min-height: 48px; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--secondary); font: 14px/24px var(--font-mono); }
 .protected-hint { color: var(--muted); font: 14px/24px var(--font-body); }
 .portfolio-dialog.access-dialog:not([data-maximized='true']) .terminal-window { height: auto; min-height: 268px; max-height: calc(100dvh - 48px); }
-.share-code-terminal .terminal-input-row { animation: none; }
 .share-code-terminal .terminal-emulator { height: auto; }

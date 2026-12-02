@@ -7,8 +7,8 @@ import { TerminalCode } from './TerminalCode';
 function ProfileOutput() {
   return (
     <div className="profile-output" lang="en">
-      <p className="command"><span className="terminal-typed" style={{ width: `${content.terminal.command.length}ch` }}>{content.terminal.command}</span></p>
-      <TerminalCode output={profileOutput()} animate />
+      <p className="command">{content.terminal.command}</p>
+      <TerminalCode output={profileOutput()} />
     </div>
   );
 }

@@ -21,7 +21,6 @@
 .terminal-content { position: relative; min-height: 0; overflow: auto; flex: 1; }
 .profile-terminal { width: 500px; height: 432px; flex-shrink: 0; }
 .profile-output { display: flex; flex-direction: column; gap: 24px; font-family: var(--font-mono); }
-.terminal-typed { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; animation: terminal-type 650ms steps(19) both; }
 .terminal-code { margin: 0; color: var(--text); font: 14px/24px var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .terminal-code code { font: inherit; }
 .terminal-ansi { font: inherit; }
@@ -30,8 +29,6 @@
 .terminal-ansi .ansi-yellow-fg { color: #f9e2af; }
 .terminal-ansi .ansi-cyan-fg { color: #94e2d5; }
 .terminal-ansi .ansi-red-fg { color: #f38ba8; }
-.terminal-code-intro .terminal-code-line { animation: terminal-line 240ms ease-out backwards; animation-delay: calc(700ms + var(--line-order) * 140ms); }
-.terminal-input-row { animation: terminal-line 240ms ease-out 1300ms backwards; }
 .profile-terminal > .terminal-content { overflow: hidden; }
 .terminal-console { height: 100%; }
 .terminal-emulator { height: 100%; }
@@ -60,6 +57,11 @@
 .terminal-input-row:has([data-caret-moving]) .terminal-caret { animation: none; }
 .terminal-input-row > .terminal-completion-status { grid-column: 1 / -1; white-space: normal; overflow-wrap: anywhere; color: var(--muted); font: 12px/20px var(--font-mono); }
 .terminal-response { margin-top: 8px; }
+.ascii-reveal { position: relative; }
+.terminal-result { width: max-content; max-width: 100%; }
+.ascii-reveal-canvas, .ascii-reveal-source { position: absolute; inset: 0 auto auto 0; width: 100%; pointer-events: none; }
+.ascii-reveal-canvas { display: block; z-index: 1; visibility: hidden; }
+.ascii-reveal[data-ascii-reveal='running'] > .ascii-reveal-canvas { visibility: visible; }
 .terminal-response .profile-output { margin-top: -8px; }
 .terminal-input-row > span { white-space: nowrap; }
 @keyframes terminal-caret-blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
@@ -67,8 +69,6 @@
   .terminal-caret { display: none; }
   .terminal-input[data-animated-caret] { caret-color: var(--accent); }
 }
-@keyframes terminal-type { from { width: 0; } }
-@keyframes terminal-line { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 .profile-output > .command { font-size: 15px; line-height: 26px; }
 .portfolio-dialog { padding: 0; border: 0; color: var(--text); background: transparent; width: min(600px, calc(100vw - 48px)); max-width: none; max-height: none; margin: auto; overflow: visible; }
 .portfolio-dialog::backdrop { background: #000; opacity: 1; transition: opacity 200ms ease-out; }
