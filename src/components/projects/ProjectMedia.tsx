@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import pawlinkDiagram from '../../../assets/project-media/pawlink-architecture.png';
 import pawlinkDarkDiagram from '../../../assets/project-media/pawlink-architecture-dark.png';
 import pawlinkAnimals from '../../../assets/project-media/pawlink-animals.jpg';
@@ -98,20 +98,25 @@ function MediaFigure({ image, alt, caption }: ProjectImage) {
   );
 }
 
-export function ProjectMedia({ projectId }: { projectId: string }) {
+function ArchitectureImage({ image, darkImage, alt }: ProjectMediaContent['architecture']) {
   const prefersDark = useSyncExternalStore(subscribeToColorScheme, prefersDarkScheme, serverPrefersDarkScheme);
-  const media = projectMedia[projectId];
-  if (!media) return null;
-  const { image, darkImage, alt } = media.architecture;
+  return <div className="project-media"><MediaFigure image={prefersDark ? darkImage : image} alt={alt} /></div>;
+}
 
-  return (
-    <div className="project-media">
-      <h4>系统架构</h4>
-      <MediaFigure image={prefersDark ? darkImage : image} alt={alt} />
-      {media.previews && <>
-        <h4>界面预览</h4>
-        {media.previews.map(preview => <MediaFigure key={preview.image.src} {...preview} />)}
-      </>}
-    </div>
-  );
+export interface ProjectMediaView {
+  label: string;
+  content: ReactNode;
+}
+
+export function getProjectMediaViews(projectId: string): ProjectMediaView[] {
+  const media = projectMedia[projectId];
+  if (!media) return [];
+  const views: ProjectMediaView[] = [{ label: '系统架构', content: <ArchitectureImage {...media.architecture} /> }];
+  if (media.previews?.length) {
+    views.push({
+      label: '界面预览',
+      content: <div className="project-media">{media.previews.map(preview => <MediaFigure key={preview.image.src} {...preview} />)}</div>,
+    });
+  }
+  return views;
 }

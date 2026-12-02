@@ -5,7 +5,6 @@ import { Button } from '../ui/button';
 import { TagList } from '../ui/TagList';
 import { ProjectAction } from './ProjectAction';
 import { ProjectCover } from './ProjectCover';
-import { ProjectContent } from './ProjectContent';
 
 const PREVIEW_TIMEOUT_MS = 5000;
 
@@ -66,14 +65,5 @@ export function ProjectCard({ project, onOpen }: { project: Project; onOpen: () 
         </div>
       </div>
     </ChromaCard>
-  );
-}
-
-export function ProjectDetail({ project }: { project: Project }) {
-  return (
-    <article className="project-card project-card--detail">
-      <ProjectCover project={project} />
-      <ProjectContent project={project} />
-    </article>
   );
 }

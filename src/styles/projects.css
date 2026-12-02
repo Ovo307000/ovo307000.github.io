@@ -26,7 +26,22 @@
 .project-cover-brand { position: relative; font-size: 28px; line-height: 40px; font-weight: 700; color: #ebf7de; }
 .project-cover-headline { position: relative; font-size: 16px; line-height: 23px; font-weight: 500; color: var(--accent); }
 .project-cover-status { position: relative; color: #c0d3ae; font-size: 12px; line-height: 20px; }
-.project-card--detail .project-cover { margin-bottom: 8px; }
+.portfolio-dialog .project-card--detail { gap: 16px; }
+.project-detail-views.gooey-nav {
+  --gn-pad: 4px;
+  --gn-x: 12px;
+  width: 100%;
+  border: 1px solid var(--border);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.project-detail-views .gooey-nav__rim { display: none; }
+.project-detail-views .gooey-nav__stage { width: 100%; }
+.project-detail-views .gooey-nav__list { flex-wrap: nowrap; }
+.project-detail-views .gooey-nav__item { flex: 1 1 0; min-width: 0; }
+.project-detail-views .gooey-nav__link { justify-content: center; width: 100%; min-height: 44px; }
+.project-detail-views .gooey-nav__link:focus-visible { outline-color: var(--accent); }
+.project-detail-views .gooey-nav__link[aria-pressed="false"]:active { background: var(--elevated); }
 .project-dialog .terminal-window { border-radius: 0; }
 
 .project-card-body {
