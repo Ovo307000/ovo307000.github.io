@@ -221,6 +221,7 @@ const BEND_PRESETS: Record<BendPreset, PresetValues> = {
 const FIT_ASPECT: Record<string, number> = { portrait: 0.75, square: 1, landscape: 4 / 3 };
 const TAPS = 12;
 const PIXEL_BUDGET = 4.5e6;
+const MIN_TOUCH_SWIPE = 24;
 const INTRO_DURATION: Record<string, number> = { rise: 2.1, bloom: 1.6, spin: 2.2, deal: 1.5, fade: 0.35 };
 
 const wrap = (value: number, size: number) => ((((value + size / 2) % size) + size) % size) - size / 2;
@@ -1194,8 +1195,10 @@ const FlexCarousel = ({
           }
           if (Math.abs(dx) > slop) {
             pointer.dragging = true;
-            pointer.startX = x;
-            pointer.startPos = pos;
+            if (!pointer.touch) {
+              pointer.startX = x;
+              pointer.startPos = pos;
+            }
             closeFocus();
             try {
               container.setPointerCapture(e.pointerId);
@@ -1238,7 +1241,15 @@ const FlexCarousel = ({
         vel = velocity;
         const landing = snapPoint(m, pos + velocity * 0.32);
         goal = landing;
-        if (Math.abs(velocity) > 400 && Math.abs(landing - pos) < 1) step(m, velocity > 0 ? 1 : -1);
+        const touchDistance = pointer.startX - pointer.x;
+        const direction = Math.sign(touchDistance);
+        const origin = snapPoint(m, pointer.startPos);
+        if (pointer.touch && Math.abs(touchDistance) >= MIN_TOUCH_SWIPE && (landing - origin) * direction <= 1) {
+          goal = origin;
+          step(m, direction);
+        } else if (Math.abs(velocity) > 400 && Math.abs(landing - pos) < 1) {
+          step(m, velocity > 0 ? 1 : -1);
+        }
         mode = 'spring';
         start();
         return;

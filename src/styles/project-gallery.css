@@ -62,6 +62,8 @@
   scrollbar-width: none;
 }
 
+.project-gallery-track::-webkit-scrollbar { display: none; }
+
 .project-gallery-track a {
   display: block;
   flex: 0 0 auto;

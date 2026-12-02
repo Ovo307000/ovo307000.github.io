@@ -32,6 +32,8 @@
   --gn-x: 12px;
   width: 100%;
   border: 1px solid var(--border);
+  overflow: hidden;
+  overflow: clip;
   box-shadow: none;
   backdrop-filter: none;
 }
