@@ -1,52 +1,25 @@
 import { lazy, Suspense, type ReactNode } from 'react';
+import { preload } from 'react-dom';
+import { getProjectGallery } from './projectGalleryData';
 import { getProjectArchitecture } from './projectArchitectures';
-import pawlinkAnimals from '../../../assets/project-media/pawlink-animals.jpg';
-import skyAdmin from '../../../assets/project-media/sky-admin.jpg';
-import skyCustomer from '../../../assets/project-media/sky-customer.jpg';
-import leaseAdmin from '../../../assets/project-media/lease-admin.jpg';
-import leaseTenant from '../../../assets/project-media/lease-tenant.jpg';
-import '../../styles/project-media.css';
 
 const loadArchitecture = () => import('./ProjectArchitecture');
+const loadGallery = () => import('./ProjectGallery');
 
 const ProjectArchitecture = lazy(async () => {
   const diagram = await loadArchitecture();
   return { default: diagram.ProjectArchitecture };
 });
 
-interface ProjectImage {
-  image: ImageMetadata;
-  alt: string;
-  caption?: string;
-}
+const ProjectGallery = lazy(loadGallery);
 
-const projectPreviews: Record<string, ProjectImage[]> = {
-  pawlink: [{ image: pawlinkAnimals, alt: '带筛选与动物卡片的领养列表', caption: '领养动物列表' }],
-  'sky-take-out': [
-    { image: skyAdmin, alt: '苍穹外卖运营后台的账号密码表单', caption: '管理端登录页' },
-    { image: skyCustomer, alt: '苍穹外卖演示店的营业状态、菜品分类、价格和结算入口', caption: '用户端 H5 · 点餐菜单' },
-  ],
-  lease: [
-    { image: leaseAdmin, alt: '尚庭公寓运营后台的账号、密码和验证码表单', caption: '管理端登录页' },
-    { image: leaseTenant, alt: '尚庭公寓租客端的筛选栏、房源卡片与月租价格', caption: '租客端房源列表' },
-  ],
-};
-
-function MediaFigure({ image, alt, caption }: ProjectImage) {
-  return (
-    <figure className="project-media-figure">
-      {caption && <figcaption>{caption}</figcaption>}
-      <a
-        className={image.height > image.width ? 'project-media-link project-media-link--portrait' : 'project-media-link'}
-        href={image.src}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`查看原图（新标签页）。${alt}`}
-      >
-        <img src={image.src} alt={alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
-      </a>
-    </figure>
-  );
+export function preloadProjectMedia(projectId: string) {
+  if (getProjectArchitecture(projectId)) void loadArchitecture().catch(() => undefined);
+  const firstScreenshot = getProjectGallery(projectId)[0]?.screenshots[0];
+  if (firstScreenshot) {
+    void loadGallery().catch(() => undefined);
+    preload(firstScreenshot.src, { as: 'image', crossOrigin: 'anonymous', fetchPriority: 'low' });
+  }
 }
 
 export interface ProjectMediaView {
@@ -65,11 +38,13 @@ export function getProjectMediaViews(projectId: string): ProjectMediaView[] {
       </Suspense>,
     });
   }
-  const previews = projectPreviews[projectId];
-  if (previews?.length) {
+  const groups = getProjectGallery(projectId);
+  if (groups.length) {
     views.push({
       label: '界面预览',
-      content: <div className="project-media">{previews.map(preview => <MediaFigure key={preview.image.src} {...preview} />)}</div>,
+      content: <Suspense fallback={<p role="status" data-project-view-loading>正在加载界面预览…</p>}>
+        <ProjectGallery groups={groups} />
+      </Suspense>,
     });
   }
   return views;

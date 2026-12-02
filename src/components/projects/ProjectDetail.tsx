@@ -1,9 +1,9 @@
-import { useId, useState, type CSSProperties, type JSX } from 'react';
+import { useEffect, useId, useState, type CSSProperties, type JSX } from 'react';
 import type { Project } from '../../lib/content';
 import GooeyNav from '../react-bits/GooeyNav';
 import { ProjectContent } from './ProjectContent';
 import { ProjectCover } from './ProjectCover';
-import { getProjectMediaViews, type ProjectMediaView } from './ProjectMedia';
+import { getProjectMediaViews, preloadProjectMedia, type ProjectMediaView } from './ProjectMedia';
 
 const navigationTheme = {
   '--gn-frame': 'var(--surface)',
@@ -14,6 +14,7 @@ const navigationTheme = {
 export function ProjectDetail({ project }: { project: Project }): JSX.Element {
   const panelId = useId();
   const [activeIndex, setActiveIndex] = useState(0);
+  useEffect(() => preloadProjectMedia(project.id), [project.id]);
   const overview = { label: '概览', content: <ProjectContent project={project} /> };
   const views: ProjectMediaView[] = [overview, ...getProjectMediaViews(project.id)];
   const items = views.map(({ label }, index) => ({ label, id: `${panelId}-view-${index}`, controls: panelId }));
