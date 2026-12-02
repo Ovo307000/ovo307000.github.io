@@ -630,7 +630,6 @@ const StarBorder = <T extends React.ElementType = 'button'>({
 
   return (
     <Component
-      ref={rootRef}
       className={`star-border${className ? ` ${className}` : ''}`}
       style={
         {
@@ -644,6 +643,7 @@ const StarBorder = <T extends React.ElementType = 'button'>({
       }
       {...(tag === 'button' && (rest as { type?: string }).type === undefined ? { type: 'button' } : null)}
       {...rest}
+      ref={rootRef}
     >
       <canvas ref={canvasRef} className="star-border__light" aria-hidden="true" />
       {children}

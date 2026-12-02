@@ -13,7 +13,7 @@ const buttonVariants = cva(
         default: 'portfolio-button--primary',
         outline: 'portfolio-button--outline',
         subtle: 'portfolio-button--subtle',
-        'project-primary': 'portfolio-button--project-primary',
+        'star-border': 'portfolio-button--star-border',
         unstyled: '',
       },
       size: {

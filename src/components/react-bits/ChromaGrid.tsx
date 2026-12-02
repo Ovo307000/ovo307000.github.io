@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type JSX, type ReactNode } from 'react';
 import { useReducedMotion } from 'motion/react';
 
 import './ChromaGrid.css';
@@ -25,6 +25,16 @@ const falloffStops = (softness: number) => {
   }
   return stops.join(', ');
 };
+
+export function ChromaCard({ children, className }: { children: ReactNode; className: string }): JSX.Element {
+  return (
+    <article className={`chroma-card ${className}`} data-chroma-area="">
+      <span className="chroma-wash" aria-hidden="true" />
+      {children}
+      <span className="chroma-card-glow" aria-hidden="true" />
+    </article>
+  );
+}
 
 export function ChromaGrid({
   children,

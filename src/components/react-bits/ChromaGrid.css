@@ -6,12 +6,39 @@
 
 .chroma-color { display: none; }
 
+.chroma-card {
+  position: relative;
+  isolation: isolate;
+  --chroma-accent: var(--accent);
+}
+
+.chroma-wash,
+.chroma-card-glow {
+  position: absolute;
+  inset: 0;
+  display: none;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.chroma-wash {
+  z-index: -1;
+  background: radial-gradient(130% 70% at 50% 100%, var(--chroma-accent), transparent 72%);
+}
+
+.chroma-card-glow {
+  z-index: 3;
+  box-shadow:
+    inset 0 0 0 1px var(--chroma-accent),
+    inset 0 0 16px -8px var(--chroma-accent);
+}
+
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .chroma-grid[data-chroma-enabled] .chroma-mono {
     filter: grayscale(1) brightness(0.94);
   }
 
-  .chroma-grid[data-chroma-enabled] .chroma-color {
+  .chroma-grid[data-chroma-enabled] :is(.chroma-color, .chroma-wash, .chroma-card-glow) {
     display: block;
     pointer-events: none;
     opacity: var(--chroma-power);
@@ -21,6 +48,9 @@
       var(--chroma-stops)
     );
   }
+
+  .chroma-grid[data-chroma-enabled] .chroma-wash { opacity: calc(var(--chroma-power) * 0.2); }
+  .chroma-grid[data-chroma-enabled] .chroma-card-glow { opacity: calc(var(--chroma-power) * 0.78); }
 
   .chroma-grid[data-chroma-enabled] .chroma-card:has(:focus-visible) .chroma-mono {
     filter: none;

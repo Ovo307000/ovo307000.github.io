@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { content, type Project } from '../../lib/content';
+import { ChromaCard } from '../react-bits/ChromaGrid';
+import { Button } from '../ui/button';
 import { TagList } from '../ui/TagList';
 import { ProjectAction } from './ProjectAction';
 import { ProjectCover } from './ProjectCover';
@@ -51,21 +53,19 @@ function ProjectPreviews({ project }: { project: Project }) {
 
 export function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void }) {
   return (
-    <article className="project-card project-card--home chroma-card">
+    <ChromaCard className="project-card project-card--home">
+      <Button variant="unstyled" className="project-card-trigger" onClick={onOpen}
+        aria-label={`${content.mobile.detailAction} · ${project.name}`} aria-haspopup="dialog" />
       <ProjectCover project={project} chroma />
       <div className="project-card-body">
         <p className="project-teaser">{project.teaser}</p>
         <TagList tags={project.technologies} />
         <div className="project-actions">
-          <div className="project-action-row">
-            <ProjectAction icon="file" label={content.mobile.detailAction}
-              accessibleLabel={`${content.mobile.detailAction} · ${project.name}`} onClick={onOpen} />
-            {project.repositoryUrl && <ProjectAction href={project.repositoryUrl} icon="github" label="GitHub 仓库" />}
-          </div>
+          {project.repositoryUrl && <ProjectAction href={project.repositoryUrl} icon="github" label="GitHub 仓库" />}
           <ProjectPreviews project={project} />
         </div>
       </div>
-    </article>
+    </ChromaCard>
   );
 }
 

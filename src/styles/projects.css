@@ -10,7 +10,9 @@
 }
 
 .project-card { display: flex; flex-direction: column; min-width: 0; }
-.project-card--home { min-height: 416px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
+.project-card--home { position: relative; min-height: 416px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
+.project-card-trigger { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; background: transparent; }
+.project-card-trigger:focus-visible { outline-offset: -3px; }
 .project-card .tag { border-radius: 0; }
 .project-card--home .tags { gap: 6px; }
 
@@ -38,6 +40,8 @@
 .project-teaser { color: var(--secondary); font-size: 14px; line-height: 22px; overflow-wrap: anywhere; }
 .project-actions, .project-action-row { display: grid; gap: 8px; }
 .project-actions { grid-template-columns: minmax(0, 1fr); margin-top: auto; padding-top: 12px; }
+.project-action { position: relative; z-index: 2; }
+.project-actions:not(:has(a)) { display: none; }
 .project-action-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .project-action-row:empty { display: none; }
 .project-action-row > :only-child { grid-column: 1 / -1; }
