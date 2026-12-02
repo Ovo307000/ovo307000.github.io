@@ -1,0 +1,67 @@
+---
+import '../../styles/global.css';
+import { ProjectArchitecture } from '../../components/projects/ProjectArchitecture';
+import { projectArchitectures, type ProjectArchitectureData } from '../../components/projects/projectArchitectures';
+
+export function getStaticPaths() {
+  return Object.entries(projectArchitectures).map(([projectId, architecture]) => ({
+    params: { projectId },
+    props: { architecture },
+  }));
+}
+
+interface Props {
+  architecture: ProjectArchitectureData;
+}
+
+const { architecture } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{architecture.title} · 系统架构</title>
+  </head>
+  <body>
+    <main aria-label={`${architecture.title} · 系统架构`}>
+      <header>
+        <h1>{architecture.title}</h1>
+        <p>{architecture.subtitle}</p>
+      </header>
+      <ProjectArchitecture architecture={architecture} client:load />
+      <footer>
+        <p>{architecture.note}</p>
+        <p>{architecture.revision}</p>
+      </footer>
+    </main>
+  </body>
+</html>
+
+<style>
+  main {
+    display: grid;
+    align-content: center;
+    gap: 24px;
+    max-width: 1440px;
+    min-height: 100svh;
+    margin-inline: auto;
+    padding: 24px;
+    background: #000;
+  }
+
+  header, footer {
+    color: var(--secondary);
+  }
+
+  h1 {
+    margin: 0;
+    color: var(--text);
+    font-size: 24px;
+    line-height: 36px;
+  }
+
+  footer { font-size: 12px; }
+  footer p:last-child { color: var(--muted); }
+</style>
