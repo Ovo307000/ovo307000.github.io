@@ -53,7 +53,7 @@ Fetched on 2026-12-02 from https://reactbits.dev/r/GooeyNav-TS-CSS.json with no 
 
 ## FlexCarousel
 
-Fetched on 2026-12-02 from https://reactbits.dev/r/FlexCarousel-TS-CSS.json. The WebGL2 renderer uses `ogl`. The gallery uses the component's captions, drag and focus interactions, and lets vertical wheel events scroll the modal. Site adaptations localize the label, use the screenshot dimensions, reset on group changes, and report unavailable WebGL2 to the native scrolling fallback.
+Fetched on 2026-12-02 from https://reactbits.dev/r/FlexCarousel-TS-CSS.json. The WebGL2 renderer uses `ogl`. Below 768px, `ProjectGallery` sizes the vertical track from the dialog space and the screenshot aspect ratios. Both directions share the lens parameters and intro easing. The centered slide settles to the full original framing while the lens continues to affect its neighbors. Vertical wheel events scroll the dialog. The native scrolling fallback shares the measured layout.
 
 ## JellyRadio
 
