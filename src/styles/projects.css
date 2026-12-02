@@ -10,7 +10,12 @@
 }
 
 .project-card { display: flex; flex-direction: column; min-width: 0; }
-.project-card--home { position: relative; min-height: 416px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
+.project-card--home {
+  --cover-fade: 62px;
+  min-height: 416px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
 .project-card-trigger { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; background: transparent; }
 .project-card-trigger:focus-visible { outline-offset: -3px; }
 .project-card .tag { border-radius: 0; }
@@ -23,6 +28,13 @@
 .project-cover-scene { position: relative; height: calc(100% - 28px); display: flex; flex-direction: column; gap: 4px; align-items: flex-start; justify-content: center; padding: 20px 24px; }
 .project-cover-scene > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .project-cover-gradient { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #060d09f5 0%, #060d09de 42%, #060d092e 76%, #060d090f 100%); }
+.project-card--home .project-cover-gradient::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--cover-fade);
+  background: linear-gradient(transparent, var(--surface));
+}
 .project-cover-brand { position: relative; font-size: 28px; line-height: 40px; font-weight: 700; color: #ebf7de; }
 .project-cover-headline { position: relative; font-size: 16px; line-height: 23px; font-weight: 500; color: var(--accent); }
 .project-cover-status { position: relative; color: #c0d3ae; font-size: 12px; line-height: 20px; }
@@ -95,7 +107,7 @@
   .projects-section .section-description { display: none; }
   .projects-mobile-intro { display: block; font-size: 14px; line-height: 24px; }
   .projects-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .project-card--home { min-height: 468px; }
+  .project-card--home { --cover-fade: 46px; min-height: 468px; }
   .project-card--home .project-cover { height: 170px; }
   .project-card-body { padding: 16px 16px 8px; }
   .project-actions { padding-top: 0; }

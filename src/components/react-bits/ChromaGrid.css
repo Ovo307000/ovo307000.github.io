@@ -22,8 +22,8 @@
 }
 
 .chroma-wash {
-  z-index: -1;
-  background: radial-gradient(130% 70% at 50% 100%, var(--chroma-accent), transparent 72%);
+  z-index: 1;
+  background: var(--chroma-accent);
 }
 
 .chroma-card-glow {
@@ -49,7 +49,7 @@
     );
   }
 
-  .chroma-grid[data-chroma-enabled] .chroma-wash { opacity: calc(var(--chroma-power) * 0.2); }
+  .chroma-grid[data-chroma-enabled] .chroma-wash { opacity: calc(var(--chroma-power) * 0.12); }
   .chroma-grid[data-chroma-enabled] .chroma-card-glow { opacity: calc(var(--chroma-power) * 0.78); }
 
   .chroma-grid[data-chroma-enabled] .chroma-card:has(:focus-visible) .chroma-mono {
