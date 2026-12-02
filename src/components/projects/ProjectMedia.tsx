@@ -23,6 +23,7 @@ export function preloadProjectMedia(projectId: string) {
 }
 
 export interface ProjectMediaView {
+  kind: 'overview' | 'architecture' | 'gallery';
   label: string;
   content: ReactNode;
 }
@@ -32,6 +33,7 @@ export function getProjectMediaViews(projectId: string): ProjectMediaView[] {
   const architecture = getProjectArchitecture(projectId);
   if (architecture) {
     views.push({
+      kind: 'architecture',
       label: '系统架构',
       content: <Suspense fallback={<p role="status" data-project-view-loading>正在加载系统架构…</p>}>
         <ProjectArchitecture architecture={architecture} />
@@ -41,6 +43,7 @@ export function getProjectMediaViews(projectId: string): ProjectMediaView[] {
   const groups = getProjectGallery(projectId);
   if (groups.length) {
     views.push({
+      kind: 'gallery',
       label: '界面预览',
       content: <Suspense fallback={<p role="status" data-project-view-loading>正在加载界面预览…</p>}>
         <ProjectGallery groups={groups} />

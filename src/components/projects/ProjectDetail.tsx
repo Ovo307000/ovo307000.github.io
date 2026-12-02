@@ -19,13 +19,15 @@ export function ProjectDetail({ project }: { project: Project }): JSX.Element {
     setSelection(current => current === finished ? { index: current.index } : current);
   }, []);
   useEffect(() => preloadProjectMedia(project.id), [project.id]);
-  const overview = { label: '概览', content: <ProjectContent project={project} /> };
-  const views: ProjectMediaView[] = [overview, ...getProjectMediaViews(project.id)];
+  const views: ProjectMediaView[] = [
+    { kind: 'overview', label: '概览', content: <ProjectContent project={project} /> },
+    ...getProjectMediaViews(project.id),
+  ];
   const items = views.map(({ label }, index) => ({ label, id: `${panelId}-view-${index}`, controls: panelId }));
   const showNavigation = views.length > 1;
 
   return (
-    <article className="project-card project-card--detail">
+    <article className="project-card project-card--detail" data-gallery-view={views[selection.index]?.kind === 'gallery' ? '' : undefined}>
       <ProjectCover project={project} />
       {showNavigation && (
         <GooeyNav items={items} activeIndex={selection.index}

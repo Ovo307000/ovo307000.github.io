@@ -39,6 +39,45 @@
 .project-cover-headline { position: relative; font-size: 16px; line-height: 23px; font-weight: 500; color: var(--accent); }
 .project-cover-status { position: relative; color: #c0d3ae; font-size: 12px; line-height: 20px; }
 .portfolio-dialog .project-card--detail { gap: 16px; }
+.portfolio-dialog .project-card--detail[data-gallery-view] {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+
+.project-card--detail[data-gallery-view] > .project-cover {
+  height: clamp(108px, calc(33.333dvh - 72px), 170px);
+}
+
+.project-card--detail[data-gallery-view] > .project-detail-panel {
+  grid-template-rows: minmax(0, 1fr);
+  overflow: clip;
+}
+
+.project-card--detail[data-gallery-view] .project-detail-panel > [data-project-pane='current'] {
+  align-self: stretch;
+  min-height: 0;
+}
+
+@media (max-height: 720px) {
+  .project-card--detail[data-gallery-view] .project-cover-caption { height: 22px; }
+  .project-card--detail[data-gallery-view] .project-cover-scene {
+    height: calc(100% - 22px);
+    padding-block: 0;
+  }
+  .project-card--detail[data-gallery-view] .project-cover-brand { line-height: 1.2; }
+  .project-card--detail[data-gallery-view] .project-cover-headline,
+  .project-card--detail[data-gallery-view] .project-cover-status { line-height: 1.25; }
+}
+
+@media (max-height: 520px) {
+  .portfolio-dialog .project-card--detail[data-gallery-view] {
+    gap: 10px;
+    padding-block: 12px;
+  }
+}
+
 .project-detail-views.gooey-nav {
   --gn-pad: 4px;
   --gn-x: 12px;
