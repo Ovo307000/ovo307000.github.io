@@ -44,13 +44,12 @@ export interface FlexCarouselProps extends Partial<PresetValues> {
   radius?: number;
   fit?: CardFit;
   squeeze?: number;
-  focusOnClick?: boolean;
   autoplay?: boolean;
   interval?: number;
   captions?: boolean;
   captureWheel?: boolean;
+  axis?: 'x' | 'y';
   onChange?: (index: number, item: FlexCarouselItem) => void;
-  onSelect?: (index: number, item: FlexCarouselItem) => void;
   className?: string;
   style?: CSSProperties;
 }
@@ -62,10 +61,10 @@ interface Settings extends PresetValues {
   radius: number;
   fit: CardFit;
   squeeze: number;
-  focusOnClick: boolean;
   autoplay: boolean;
   interval: number;
   captureWheel: boolean;
+  axis: 'x' | 'y';
 }
 
 interface Slot {
@@ -82,11 +81,13 @@ interface Slot {
 }
 
 interface Metrics {
-  cardH: number;
+  heights: number[];
   widths: number[];
+  lengths: number[];
   centers: number[];
   gap: number;
   loop: number;
+  vertical: boolean;
 }
 
 interface Instance {
@@ -123,11 +124,6 @@ interface Draw {
 interface Engine {
   wake: () => void;
   setItems: (items: FlexCarouselItem[]) => void;
-}
-
-interface Callbacks {
-  onChange?: (index: number, item: FlexCarouselItem) => void;
-  onSelect?: (index: number, item: FlexCarouselItem) => void;
 }
 
 const photo = (id: string) => `https://images.unsplash.com/${id}?w=1200&q=80&auto=format&fit=max`;
@@ -256,7 +252,8 @@ uniform vec2 uImage;
 uniform float uRadius;
 uniform float uAlpha;
 uniform float uReady;
-uniform float uShift;
+uniform vec2 uShift;
+uniform float uTextureZoom;
 uniform float uDpr;
 uniform vec3 uPlaceholder;
 in vec2 vUv;
@@ -275,10 +272,10 @@ void main() {
   float cardAspect = uSize.x / uSize.y;
   float imageAspect = uImage.x / max(uImage.y, 1.0);
   vec2 scale = imageAspect > cardAspect ? vec2(cardAspect / imageAspect, 1.0) : vec2(1.0, imageAspect / cardAspect);
-  scale /= 1.08;
+  scale /= uTextureZoom;
   vec2 uv = vec2(local.x, 1.0 - local.y);
   uv = (uv - 0.5) * scale + 0.5;
-  uv.x += uShift * (1.0 - scale.x) * 0.5;
+  uv += uShift * (1.0 - scale) * 0.5;
   vec3 image = texture(tMap, uv).rgb;
   vec3 color = mix(uPlaceholder, image, uReady);
   float alpha = mask * uAlpha;
@@ -300,6 +297,7 @@ uniform vec2 uResolution;
 uniform float uDpr;
 uniform vec2 uCenter;
 uniform vec2 uHalf;
+uniform vec2 uTrackAxis;
 uniform float uAngle;
 uniform float uExponent;
 uniform float uInner;
@@ -308,6 +306,7 @@ uniform float uFlow;
 uniform float uCurl;
 uniform float uDispersion;
 uniform float uStrength;
+uniform vec3 uReadingBand;
 uniform float uSceneAlpha;
 out vec4 fragColor;
 
@@ -315,9 +314,12 @@ void main() {
   vec2 frag = gl_FragCoord.xy / uDpr;
   vec2 uv = frag / uResolution;
   vec2 rel = frag - vec2(uCenter.x, uResolution.y - uCenter.y);
+  // Apply the same lens in track coordinates while leaving the source cards upright.
+  vec2 across = vec2(-uTrackAxis.y, uTrackAxis.x);
+  vec2 axial = vec2(dot(rel, uTrackAxis), dot(rel, across));
   float ca = cos(uAngle);
   float sa = sin(uAngle);
-  vec2 local = vec2(ca * rel.x + sa * rel.y, -sa * rel.x + ca * rel.y);
+  vec2 local = vec2(ca * axial.x + sa * axial.y, -sa * axial.x + ca * axial.y);
   vec2 k = max(abs(local) / uHalf, vec2(1e-5));
   float nd = pow(pow(k.x, uExponent) + pow(k.y, uExponent), 1.0 / uExponent);
   vec2 grad = pow(k, vec2(uExponent - 1.0)) * sign(local) / uHalf * pow(nd, 1.0 - uExponent);
@@ -330,11 +332,14 @@ void main() {
   float t = clamp((edge + uInner) / (uInner + uOuter), 0.0, 1.0);
   float ramp = t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
   float slope = 16.0 * t * t * (1.0 - t) * (1.0 - t);
-  float reachX = rel.x / (uResolution.x * 0.5);
+  float reachX = axial.x / (dot(uResolution, abs(uTrackAxis)) * 0.5);
   float side = smoothstep(0.02, 0.3, abs(reachX)) * (uCurl == 0.0 ? sign(reachX) : uCurl);
-  float lift = ramp * side * uFlow * uStrength;
-  vec2 swirl = along * along.y * side * slope * uFlow * uStrength * 0.35;
-  vec2 drift = vec2(0.0, -lift) - swirl;
+  // Keep the centered screenshot and the space immediately around it readable.
+  float distanceFromBand = abs(dot(frag, uTrackAxis) - uReadingBand.x) - uReadingBand.y;
+  float strength = uStrength * mix(1.0, smoothstep(2.0, max(3.0, uInner), distanceFromBand), uReadingBand.z);
+  float lift = ramp * side * uFlow * strength;
+  vec2 swirl = along * along.y * side * slope * uFlow * strength * 0.35;
+  vec2 drift = -uTrackAxis * swirl.x - across * (lift + swirl.y);
   vec2 shifted = uv + drift / uResolution;
 
   vec2 texels = uResolution * uDpr;
@@ -344,7 +349,7 @@ void main() {
   gy *= min(1.0, 3.0 / max(length(gy * texels), 1e-4));
 
   vec4 color = textureGrad(tScene, shifted, gx, gy);
-  vec2 spread = vec2(0.0, side * slope * uFlow * uStrength) / uResolution * uDispersion;
+  vec2 spread = across * (side * slope * uFlow * strength) / uResolution * uDispersion;
   float spreadPx = length(spread * texels);
   if (color.a > 0.002 && spreadPx > 0.25) {
     vec3 base = color.rgb / color.a;
@@ -403,13 +408,12 @@ const FlexCarousel = ({
   liquid,
   followCursor,
   squeeze = 0.2,
-  focusOnClick = true,
   autoplay = false,
   interval = 4,
   captions = true,
   captureWheel = true,
+  axis = 'x',
   onChange,
-  onSelect,
   className = '',
   style
 }: FlexCarouselProps) => {
@@ -417,11 +421,10 @@ const FlexCarousel = ({
   const settingsRef = useRef<Settings | null>(null);
   const itemsRef = useRef<FlexCarouselItem[]>(items);
   const engineRef = useRef<Engine | null>(null);
-  const callbacksRef = useRef<Callbacks>({ onChange, onSelect });
+  const onChangeRef = useRef(onChange);
   const unavailableRef = useRef(onUnavailable);
   const [active, setActive] = useState(0);
   const [revealed, setRevealed] = useState(false);
-  const [focusOpen, setFocusOpen] = useState(false);
 
   const base = BEND_PRESETS[preset] || BEND_PRESETS.liquid;
   const pick = <K extends keyof PresetValues>(value: PresetValues[K] | undefined, key: K): PresetValues[K] =>
@@ -432,7 +435,7 @@ const FlexCarousel = ({
 
   useEffect(() => {
     itemsRef.current = list;
-    callbacksRef.current = { onChange, onSelect };
+    onChangeRef.current = onChange;
     unavailableRef.current = onUnavailable;
     settingsRef.current = {
       intro,
@@ -451,10 +454,10 @@ const FlexCarousel = ({
       liquid: pick(liquid, 'liquid'),
       followCursor: pick(followCursor, 'followCursor'),
       squeeze,
-      focusOnClick,
       autoplay,
       interval,
-      captureWheel
+      captureWheel,
+      axis
     };
     engineRef.current?.wake();
   });
@@ -513,7 +516,8 @@ const FlexCarousel = ({
         uRadius: { value: 16 },
         uAlpha: { value: 1 },
         uReady: { value: 0 },
-        uShift: { value: 0 },
+        uShift: { value: [0, 0] },
+        uTextureZoom: { value: 1.08 },
         uDpr: { value: 1 },
         uPlaceholder: { value: [0.5, 0.5, 0.5] }
       }
@@ -535,6 +539,7 @@ const FlexCarousel = ({
       uDpr: { value: 1 },
       uCenter: { value: [0, 0] },
       uHalf: { value: [1, 1] },
+      uTrackAxis: { value: [1, 0] },
       uAngle: { value: 0 },
       uExponent: { value: 2 },
       uInner: { value: 60 },
@@ -543,6 +548,7 @@ const FlexCarousel = ({
       uCurl: { value: 0 },
       uDispersion: { value: 0 },
       uStrength: { value: 0 },
+      uReadingBand: { value: [0, 0, 0] },
       uSceneAlpha: { value: 0 }
     };
     const lensMesh = new Mesh(gl, {
@@ -580,10 +586,9 @@ const FlexCarousel = ({
     let deformVel = 0;
     let layout: Metrics | null = null;
     let resnap = false;
-    let hover = '';
-    let lift = 1;
     let energy = 0;
     let lastPos = 0;
+    let clickReady = false;
     const lens = { x: 0, y: 0, vx: 0, vy: 0, ready: false };
     const pointer = {
       x: 0,
@@ -596,10 +601,9 @@ const FlexCarousel = ({
       startPos: 0,
       dragging: false,
       touch: false,
-      samples: [] as { x: number; t: number }[]
+      samples: [] as { position: number; t: number }[]
     };
     const introState = { kind: 'none', t: 0, running: false, done: false, readyAt: 0 };
-    const focus = { index: -1, pending: -1, t: 0, v: 0, target: 0 };
     let instances: Instance[] = [];
     let fadeInImages = true;
 
@@ -679,11 +683,6 @@ const FlexCarousel = ({
       vel = 0;
       layout = null;
       resnap = true;
-      focus.target = 0;
-      focus.t = 0;
-      focus.v = 0;
-      focus.pending = -1;
-      setFocusOpen(false);
       setActive(0);
       setRevealed(false);
       introState.running = false;
@@ -697,15 +696,20 @@ const FlexCarousel = ({
       const fixed = FIT_ASPECT[s.fit];
       const aspects = slots.map(slot => fixed || slot.aspect);
       const maximumAspect = Math.max(1, ...aspects);
-      const cardH = Math.max(24, Math.min(s.cardHeight * height, (width - 20) / maximumAspect));
-      const widths = aspects.map(aspect => aspect * cardH);
+      const vertical = s.axis === 'y';
+      const cardH = vertical
+        ? Math.max(1, s.cardHeight * height)
+        : Math.max(24, Math.min(s.cardHeight * height, (width - 20) / maximumAspect));
+      const heights = aspects.map(aspect => vertical ? Math.min(cardH, width / aspect) : cardH);
+      const widths = aspects.map((aspect, index) => aspect * heights[index]);
+      const lengths = vertical ? heights : widths;
       const centers: number[] = [];
       let cursor = 0;
-      for (let i = 0; i < widths.length; i++) {
-        centers.push(cursor + widths[i] / 2);
-        cursor += widths[i] + s.gap;
+      for (const length of lengths) {
+        centers.push(cursor + length / 2);
+        cursor += length + s.gap;
       }
-      return { cardH, widths, centers, gap: s.gap, loop: Math.max(cursor, 1) };
+      return { heights, widths, lengths, centers, gap: s.gap, loop: Math.max(cursor, 1), vertical };
     };
 
     const nearest = (m: Metrics, at: number) => {
@@ -730,7 +734,7 @@ const FlexCarousel = ({
       const i = nearest(from, at);
       const offset = wrap(at - from.centers[i], from.loop);
       const cycles = Math.round((at - offset - from.centers[i]) / from.loop);
-      return cycles * to.loop + to.centers[i] + offset * (to.widths[i] / from.widths[i]);
+      return cycles * to.loop + to.centers[i] + offset * (to.lengths[i] / from.lengths[i]);
     };
 
     const step = (m: Metrics, delta: number) => {
@@ -741,8 +745,8 @@ const FlexCarousel = ({
         const next = (index + (delta > 0 ? 1 : n - 1)) % n;
         const distance =
           delta > 0
-            ? m.widths[index] / 2 + m.gap + m.widths[next] / 2
-            : -(m.widths[next] / 2 + m.gap + m.widths[index] / 2);
+            ? m.lengths[index] / 2 + m.gap + m.lengths[next] / 2
+            : -(m.lengths[next] / 2 + m.gap + m.lengths[index] / 2);
         at += distance;
         index = next;
       }
@@ -760,30 +764,11 @@ const FlexCarousel = ({
       start();
     };
 
-    const openFocus = (index: number) => {
-      focus.index = index;
-      focus.pending = -1;
-      focus.target = 1;
-      setFocusOpen(true);
-      dirty = true;
-      start();
-    };
-
-    const closeFocus = () => {
-      focus.pending = -1;
-      if (focus.target === 0) return false;
-      focus.target = 0;
-      setFocusOpen(false);
-      dirty = true;
-      start();
-      return true;
-    };
-
     const skipIntro = () => {
       if (introState.running) introState.t = 1;
     };
 
-    const introEffects = () => {
+    const introEffects = (span: number, crossSpan: number, vertical: boolean) => {
       const t = introState.running ? introState.t : introState.done ? 1 : 0;
       const e: IntroEffects = { sceneAlpha: 1, strength: 1, card: null };
       if (!introState.done && !introState.running) {
@@ -796,19 +781,20 @@ const FlexCarousel = ({
       if (kind === 'rise') {
         e.strength = easeInOut((t - 0.3) / 0.65);
         e.card = rel => {
-          const delay = Math.min(Math.abs(rel) / (width * 0.6), 1) * 0.34;
+          const delay = Math.min(Math.abs(rel) / (span * 0.6), 1) * 0.34;
           const local = clamp01((t - delay) / 0.6);
+          const rise = (1 - easeOutQuint(local)) * crossSpan * 0.62;
           return {
             alpha: clamp01(local * 4),
-            x: 0,
-            y: (1 - easeOutQuint(local)) * height * 0.62,
+            x: vertical ? -rise : 0,
+            y: vertical ? 0 : rise,
             scale: 0.5 + 0.5 * easeInOut((local - 0.18) / 0.82)
           };
         };
       } else if (kind === 'bloom') {
         e.strength = easeInOut((t - 0.2) / 0.8);
         e.card = rel => {
-          const delay = Math.min(Math.abs(rel) / (width * 0.6), 1) * 0.25;
+          const delay = Math.min(Math.abs(rel) / (span * 0.6), 1) * 0.25;
           const local = easeOut((t - delay) / 0.55);
           return { alpha: local, x: 0, y: 0, scale: 0.92 + 0.08 * local };
         };
@@ -818,9 +804,10 @@ const FlexCarousel = ({
       } else if (kind === 'deal') {
         e.strength = easeOut((t - 0.45) / 0.5);
         e.card = rel => {
-          const spread = Math.min(Math.abs(rel) / (width * 0.6), 1) * 0.3;
+          const spread = Math.min(Math.abs(rel) / (span * 0.6), 1) * 0.3;
           const local = easeOut((t - 0.12 - spread) / 0.5);
-          return { alpha: easeOut((t - spread) / 0.12), x: -rel * (1 - local), y: 0, scale: 1 };
+          const offset = -rel * (1 - local);
+          return { alpha: easeOut((t - spread) / 0.12), x: vertical ? 0 : offset, y: vertical ? offset : 0, scale: 1 };
         };
       } else {
         e.sceneAlpha = easeOut(t);
@@ -837,7 +824,7 @@ const FlexCarousel = ({
       introState.t = 0;
       if (introState.done) setRevealed(true);
       if (introState.kind === 'spin') {
-        const distance = m.loop * 1.6 + width;
+        const distance = m.loop * 1.6 + (m.vertical ? height : width);
         pos = goal + distance;
         vel = -distance * 3;
         mode = 'spring';
@@ -877,17 +864,22 @@ const FlexCarousel = ({
 
       const m = metrics(s);
       const n = slots.length;
+      const vertical = s.axis === 'y';
+      const span = vertical ? height : width;
+      const crossSpan = vertical ? width : height;
       let animating = false;
 
       if (resnap) {
         goal = snapPoint(m, goal);
         pos = goal;
+        lastPos = pos;
         vel = 0;
         resnap = false;
-      } else if (layout && layout.loop !== m.loop) {
+      } else if (layout && (layout.loop !== m.loop || layout.vertical !== m.vertical)) {
         pos = remap(layout, m, pos);
         goal = remap(layout, m, goal);
-        pointer.startPos = pos + (pointer.x - pointer.startX);
+        lastPos = pos;
+        pointer.startPos = pos + (vertical ? pointer.y - pointer.startY : pointer.x - pointer.startX);
         animating = true;
       }
       layout = m;
@@ -947,20 +939,13 @@ const FlexCarousel = ({
       if (current !== activeIndex) {
         activeIndex = current;
         setActive(current);
-        callbacksRef.current.onChange?.(current, itemsRef.current[current]);
-      }
-
-      if (focus.pending >= 0 && mode === 'spring' && Math.abs(goal - pos) < 1.5 && Math.abs(vel) < 30) {
-        if (current === focus.pending) openFocus(current);
-        else focus.pending = -1;
+        onChangeRef.current?.(current, itemsRef.current[current]);
       }
 
       if (
         s.autoplay &&
         !reducedMotion &&
         introState.done &&
-        focus.target === 0 &&
-        focus.t < 0.01 &&
         !pointer.over &&
         !pointer.down &&
         !hasFocus &&
@@ -987,30 +972,11 @@ const FlexCarousel = ({
       deform += deformVel * dt;
       if (Math.abs(deform) > 0.0005 || Math.abs(deformVel) > 0.005) animating = true;
 
-      const focusStiffness = 64;
-      focus.v += (focusStiffness * (focus.target - focus.t) - 2 * Math.sqrt(focusStiffness) * focus.v) * dt;
-      focus.t += focus.v * dt;
-      if (Math.abs(focus.target - focus.t) < 0.0005 && Math.abs(focus.v) < 0.001) {
-        focus.t = focus.target;
-        focus.v = 0;
-      } else {
-        animating = true;
-      }
-      const focusAmount = clamp01(focus.t);
-      const focusEase = easeInOut(focusAmount);
-      const focusW = focus.index >= 0 && focus.index < n ? m.widths[focus.index] : m.cardH;
-      const focusScale = Math.max(1, Math.min(1.3, (height * 0.84) / m.cardH, (width * 0.92) / focusW));
-      const nextLift = 1 + (focusScale - 1) * focusEase;
-      if (Math.abs(nextLift - lift) > 0.0005) {
-        lift = nextLift;
-        container.style.setProperty('--flex-carousel-lift', lift.toFixed(4));
-      }
-
-      const effects = introEffects();
+      const effects = introEffects(span, crossSpan, vertical);
 
       const homeX = width / 2;
       const homeY = height / 2;
-      const follow = s.followCursor && pointer.over && !pointer.dragging && !pointer.touch && focus.target === 0;
+      const follow = s.followCursor && pointer.over && !pointer.dragging && !pointer.touch;
       const aimX = follow ? pointer.x : homeX;
       const aimY = follow ? pointer.y : homeY;
       if (!lens.ready) {
@@ -1027,13 +993,12 @@ const FlexCarousel = ({
       if (Math.abs(aimX - lens.x) + Math.abs(aimY - lens.y) > 0.2 || Math.abs(lens.vx) + Math.abs(lens.vy) > 0.5)
         animating = true;
 
-      const cardH = m.cardH;
-      let halfW = (s.lensWidth * width) / 2;
-      let halfH = (s.lensHeight * width) / 2;
+      let halfW = (s.lensWidth * span) / 2;
+      let halfH = (s.lensHeight * span) / 2;
       const squash = Math.abs(deform) * liquidAmount;
       halfW *= 1 + squash * 0.16;
       halfH *= 1 - squash * 0.08;
-      const lensX = lens.x - deform * 14 * liquidAmount;
+      const lensDisplacement = deform * 14 * liquidAmount;
 
       for (let i = 0; i < n; i++) {
         const slot = slots[i];
@@ -1052,30 +1017,31 @@ const FlexCarousel = ({
         cardProgram.uniforms.uDpr.value = dpr;
         cardProgram.uniforms.uRadius.value = s.radius;
         const shrink = 1 - clamp01(s.squeeze) * energy;
+        const centerOffset = wrap(m.centers[current] - pos, m.loop);
+        const centerLength = m.lengths[current];
+        const readingAmount = introState.done && !pointer.dragging
+          ? 1 - easeInOut(Math.abs(centerOffset) / Math.max(centerLength * 0.22, 1)) : 0;
         const draws: Draw[] = [];
         for (let i = 0; i < n; i++) {
           const w = m.widths[i];
+          const cardHeight = m.heights[i];
+          const length = m.lengths[i];
           const baseRel = wrap(m.centers[i] - pos, m.loop);
           for (let k = -3; k <= 3; k++) {
+            if (vertical && n === 1 && k !== 0) continue;
             const rel = baseRel + k * m.loop;
-            if (Math.abs(rel) - w / 2 > width + 40) continue;
+            if (Math.abs(rel) - length / 2 > span + 40) continue;
             const fx = effects.card ? effects.card(rel) : null;
-            let x = homeX + rel + (fx ? fx.x : 0);
-            let scale = shrink * (fx ? fx.scale : 1);
+            const scale = shrink * (fx ? fx.scale : 1);
             let alpha = fx ? fx.alpha : 1;
-            if (focusAmount > 0) {
-              if (i === focus.index && Math.abs(rel) < w) {
-                scale *= 1 + (focusScale - 1) * focusEase;
-              } else {
-                const order = Math.min(Math.abs(rel) / width, 1) * 0.25;
-                const part = easeInOut(focusAmount * 1.25 - order);
-                x += Math.sign(rel) * part * width * 0.7;
-                alpha *= 1 - part;
-              }
-            }
+            if (vertical) alpha *= 1 - 0.28 * Math.min(Math.abs(rel) / length, 1);
             const cw = w * scale;
-            if (alpha <= 0.001 || x + cw / 2 < -40 || x - cw / 2 > width + 40) continue;
-            draws.push({ i, rel, x, y: homeY + (fx ? fx.y : 0), cw, ch: cardH * scale, alpha });
+            if (alpha <= 0.001 || Math.abs(rel) - length * scale / 2 > span / 2 + 40) continue;
+            draws.push({
+              i, rel, cw, ch: cardHeight * scale, alpha,
+              x: homeX + (vertical ? 0 : rel) + (fx?.x ?? 0),
+              y: homeY + (vertical ? rel : 0) + (fx?.y ?? 0)
+            });
           }
         }
         draws.sort((a, b) => Math.abs(b.rel) - Math.abs(a.rel));
@@ -1088,7 +1054,10 @@ const FlexCarousel = ({
           cardProgram.uniforms.uImage.value = slot.image;
           cardProgram.uniforms.uAlpha.value = draw.alpha;
           cardProgram.uniforms.uReady.value = slot.ready;
-          cardProgram.uniforms.uShift.value = reducedMotion ? 0 : Math.max(-1, Math.min(1, draw.rel / (width * 0.75)));
+          const shift = reducedMotion ? 0 : Math.max(-1, Math.min(1, draw.rel / (span * 0.75)));
+          cardProgram.uniforms.uShift.value = vertical ? [0, shift] : [shift, 0];
+          const centered = draw.i === current && Math.abs(draw.rel - centerOffset) < 1;
+          cardProgram.uniforms.uTextureZoom.value = centered ? 1.08 - 0.08 * readingAmount : 1.08;
           cardProgram.uniforms.uPlaceholder.value = slot.color;
           renderer.render({ scene: cardMesh, target, clear: first });
           first = false;
@@ -1111,8 +1080,11 @@ const FlexCarousel = ({
 
         lensUniforms.uResolution.value = [width, height];
         lensUniforms.uDpr.value = dpr;
-        lensUniforms.uCenter.value = [lensX, lens.y];
+        lensUniforms.uCenter.value = vertical
+          ? [lens.x, lens.y - lensDisplacement]
+          : [lens.x - lensDisplacement, lens.y];
         lensUniforms.uHalf.value = [Math.max(halfW, 1), Math.max(halfH, 1)];
+        lensUniforms.uTrackAxis.value = vertical ? [0, -1] : [1, 0];
         lensUniforms.uAngle.value = (s.tilt * Math.PI) / 180;
         lensUniforms.uExponent.value = 2 + Math.pow(1 - clamp01(s.roundness), 1.5) * 10;
         const spanW = Math.max(halfW, 1);
@@ -1123,23 +1095,11 @@ const FlexCarousel = ({
         lensUniforms.uFlow.value = s.bend * (spanW + spanH) * 0.45;
         lensUniforms.uCurl.value = s.curl === 'rise' ? 1 : s.curl === 'fall' ? -1 : 0;
         lensUniforms.uDispersion.value = s.dispersion * 0.12 * (1 + Math.abs(deform) * liquidAmount * 1.2);
-        lensUniforms.uStrength.value = effects.strength * (1 - focusEase);
+        lensUniforms.uStrength.value = effects.strength;
+        const bandCenter = (vertical ? homeY - height : homeX) + centerOffset;
+        lensUniforms.uReadingBand.value = [bandCenter, centerLength * shrink / 2, readingAmount];
         lensUniforms.uSceneAlpha.value = effects.sceneAlpha;
         renderer.render({ scene: lensMesh });
-      }
-
-      let nextHover = '';
-      if (pointer.over && !pointer.dragging && introState.done && s.focusOnClick) {
-        const hit = instances.find(
-          inst => pointer.x >= inst.x0 && pointer.x <= inst.x1 && pointer.y >= inst.y0 && pointer.y <= inst.y1
-        );
-        if (focus.target > 0) nextHover = 'close';
-        else if (hit) nextHover = 'open';
-      }
-      if (nextHover !== hover) {
-        hover = nextHover;
-        if (hover) container.setAttribute('data-hover', hover);
-        else container.removeAttribute('data-hover');
       }
 
       if (visible && (animating || waiting || dirty || pointer.down)) raf = requestAnimationFrame(frame);
@@ -1151,13 +1111,14 @@ const FlexCarousel = ({
       raf = requestAnimationFrame(frame);
     };
 
-    const localPoint = (e: PointerEvent) => {
+    const localPoint = (e: MouseEvent) => {
       const rect = container.getBoundingClientRect();
       return [e.clientX - rect.left, e.clientY - rect.top];
     };
 
     const onPointerDown = (e: PointerEvent) => {
-      if (e.button !== undefined && e.button > 0) return;
+      if (!e.isPrimary || e.button > 0) return;
+      clickReady = false;
       skipIntro();
       const [x, y] = localPoint(e);
       pointer.down = true;
@@ -1169,7 +1130,7 @@ const FlexCarousel = ({
       pointer.y = y;
       pointer.startPos = pos;
       pointer.dragging = false;
-      pointer.samples = [{ x, t: performance.now() }];
+      pointer.samples = [{ position: settingsRef.current?.axis === 'y' ? y : x, t: performance.now() }];
       interactedAt = performance.now();
       if (Math.abs(vel) > 40) {
         goal = pos;
@@ -1185,21 +1146,22 @@ const FlexCarousel = ({
       pointer.y = y;
       pointer.over = true;
       if (pointer.down && e.pointerId === pointer.id) {
-        const dx = x - pointer.startX;
-        const dy = y - pointer.startY;
+        const vertical = settingsRef.current?.axis === 'y';
+        const along = vertical ? y - pointer.startY : x - pointer.startX;
+        const across = vertical ? x - pointer.startX : y - pointer.startY;
         const slop = pointer.touch ? 10 : 5;
         if (!pointer.dragging) {
-          if (pointer.touch && Math.abs(dy) > slop && Math.abs(dy) > Math.abs(dx)) {
+          if (pointer.touch && Math.abs(across) > slop && Math.abs(across) > Math.abs(along)) {
             pointer.down = false;
             return;
           }
-          if (Math.abs(dx) > slop) {
+          if (Math.abs(along) > slop) {
             pointer.dragging = true;
             if (!pointer.touch) {
               pointer.startX = x;
+              pointer.startY = y;
               pointer.startPos = pos;
             }
-            closeFocus();
             try {
               container.setPointerCapture(e.pointerId);
             } catch {
@@ -1209,11 +1171,11 @@ const FlexCarousel = ({
           }
         }
         if (pointer.dragging) {
-          pos = pointer.startPos - (x - pointer.startX);
+          pos = pointer.startPos - (vertical ? y - pointer.startY : x - pointer.startX);
           goal = pos;
           vel = 0;
           const now = performance.now();
-          pointer.samples.push({ x, t: now });
+          pointer.samples.push({ position: vertical ? y : x, t: now });
           while (pointer.samples.length > 2 && now - pointer.samples[0].t > 100) pointer.samples.shift();
         }
       }
@@ -1228,23 +1190,31 @@ const FlexCarousel = ({
       const s = settingsRef.current;
       if (!s) return;
       const m = metrics(s);
+      const vertical = s.axis === 'y';
       interactedAt = performance.now();
       if (pointer.dragging) {
         pointer.dragging = false;
+        const travel = vertical ? pointer.startY - pointer.y : pointer.startX - pointer.x;
+        const origin = snapPoint(m, pointer.startPos);
+        if (vertical && pointer.touch) {
+          goal = origin;
+          mode = 'spring';
+          if (Math.abs(travel) >= MIN_TOUCH_SWIPE && slots.length > 1) step(m, Math.sign(travel));
+          start();
+          return;
+        }
         const now = performance.now();
         const first = pointer.samples[0];
         const lastSample = pointer.samples[pointer.samples.length - 1];
         let velocity = 0;
         if (first && lastSample && lastSample.t > first.t && now - lastSample.t < 70) {
-          velocity = -((lastSample.x - first.x) / (lastSample.t - first.t)) * 1000;
+          velocity = -((lastSample.position - first.position) / (lastSample.t - first.t)) * 1000;
         }
         vel = velocity;
         const landing = snapPoint(m, pos + velocity * 0.32);
         goal = landing;
-        const touchDistance = pointer.startX - pointer.x;
-        const direction = Math.sign(touchDistance);
-        const origin = snapPoint(m, pointer.startPos);
-        if (pointer.touch && Math.abs(touchDistance) >= MIN_TOUCH_SWIPE && (landing - origin) * direction <= 1) {
+        const direction = Math.sign(travel);
+        if (pointer.touch && Math.abs(travel) >= MIN_TOUCH_SWIPE && (landing - origin) * direction <= 1) {
           goal = origin;
           step(m, direction);
         } else if (Math.abs(velocity) > 400 && Math.abs(landing - pos) < 1) {
@@ -1254,20 +1224,22 @@ const FlexCarousel = ({
         start();
         return;
       }
-      if (closeFocus()) return;
+      clickReady = true;
+    };
+
+    const onClick = (e: MouseEvent) => {
+      if (!clickReady) return;
+      clickReady = false;
+      const s = settingsRef.current;
+      if (!s) return;
+      const m = metrics(s);
       const [x, y] = localPoint(e);
       const hit = instances.find(inst => x >= inst.x0 && x <= inst.x1 && y >= inst.y0 && y <= inst.y1);
-      if (!hit) return;
-      if (hit.index === activeIndex && Math.abs(goal - pos) < 2) {
-        callbacksRef.current.onSelect?.(hit.index, itemsRef.current[hit.index]);
-        if (s.focusOnClick) openFocus(hit.index);
-      } else {
-        const rel = (hit.x0 + hit.x1) / 2 - width / 2;
-        goal = snapPoint(m, pos + rel);
-        mode = 'spring';
-        if (s.focusOnClick) focus.pending = hit.index;
-        start();
-      }
+      if (!hit || hit.index === activeIndex) return;
+      const rel = s.axis === 'y' ? (hit.y0 + hit.y1 - height) / 2 : (hit.x0 + hit.x1 - width) / 2;
+      goal = snapPoint(m, pos + rel);
+      mode = 'spring';
+      start();
     };
 
     const onPointerLeave = () => {
@@ -1276,8 +1248,10 @@ const FlexCarousel = ({
       start();
     };
 
-    const onPointerCancel = () => {
+    const onPointerCancel = (e: PointerEvent) => {
+      if (e.pointerId !== pointer.id) return;
       pointer.down = false;
+      clickReady = false;
       pointer.dragging = false;
       container.removeAttribute('data-dragging');
       const s = settingsRef.current;
@@ -1302,7 +1276,6 @@ const FlexCarousel = ({
       e.preventDefault();
       skipIntro();
       interactedAt = performance.now();
-      if (closeFocus()) return;
       const delta = Math.max(-120, Math.min(120, (horizontal ? dx : dy) * unit));
       goal += delta * 1.25;
       mode = 'wheel';
@@ -1317,30 +1290,19 @@ const FlexCarousel = ({
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
         e.preventDefault();
         skipIntro();
-        closeFocus();
         interactedAt = performance.now();
         step(m, 1);
       } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
         e.preventDefault();
         skipIntro();
-        closeFocus();
         interactedAt = performance.now();
         step(m, -1);
       } else if (e.key === 'Home') {
         e.preventDefault();
-        closeFocus();
         goTo(m, 0);
       } else if (e.key === 'End') {
         e.preventDefault();
-        closeFocus();
         goTo(m, slots.length - 1);
-      } else if (e.key === 'Escape') {
-        if (closeFocus()) e.preventDefault();
-      } else if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        if (closeFocus() || activeIndex < 0) return;
-        callbacksRef.current.onSelect?.(activeIndex, itemsRef.current[activeIndex]);
-        if (s.focusOnClick) openFocus(activeIndex);
       }
     };
 
@@ -1359,6 +1321,7 @@ const FlexCarousel = ({
     container.addEventListener('pointerup', onPointerUp);
     container.addEventListener('pointerleave', onPointerLeave);
     container.addEventListener('pointercancel', onPointerCancel);
+    container.addEventListener('click', onClick);
     container.addEventListener('wheel', onWheel, { passive: false });
     container.addEventListener('keydown', onKeyDown);
     container.addEventListener('focus', onFocus);
@@ -1397,6 +1360,7 @@ const FlexCarousel = ({
       container.removeEventListener('pointerup', onPointerUp);
       container.removeEventListener('pointerleave', onPointerLeave);
       container.removeEventListener('pointercancel', onPointerCancel);
+      container.removeEventListener('click', onClick);
       container.removeEventListener('wheel', onWheel);
       container.removeEventListener('keydown', onKeyDown);
       container.removeEventListener('focus', onFocus);
@@ -1421,15 +1385,16 @@ const FlexCarousel = ({
       aria-roledescription="carousel"
       aria-label={ariaLabel}
       aria-busy={!revealed}
+      data-axis={axis}
       tabIndex={0}
     >
-      {captions && current && revealed && (
-        <div className="flex-carousel__caption" aria-hidden="true">
+      {captions && current && (
+        <div className="flex-carousel__caption" aria-hidden="true" data-pending={revealed ? undefined : ''}>
           <span key={active} className="flex-carousel__title">
             {current.title || current.alt}
             {current.subtitle && <span className="flex-carousel__subtitle">{current.subtitle}</span>}
           </span>
-          <span className="flex-carousel__count" data-hidden={focusOpen ? '' : undefined}>
+          <span className="flex-carousel__count">
             <Digits value={active + 1} />
             <span className="flex-carousel__slash">/</span>
             <span>{String(list.length).padStart(2, '0')}</span>
