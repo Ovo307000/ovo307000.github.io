@@ -43,4 +43,22 @@ Both adapters wait for the existing Chinese font, preserve semantic headings and
 
 The TS-CSS registry sources were checked on 2026-11-30. ChromaGrid retains the upstream pointer tracking, easing, and radial mask. The portfolio supplies its existing project covers and action content as children and keeps color on touch devices, with reduced motion, or without JavaScript.
 
-StarBorder uses the upstream TSX and CSS without additional dependencies. `../projects/ProjectAction.tsx` applies the pale green 7-second orbit to the primary project detail button. Detail, preview, and repository buttons share the site Button component and its corner radius.
+ChromaGrid was checked again on 2026-12-02. Its `ChromaCard` wraps each full project card and applies the upstream surface wash and edge glow to the same pointer mask as the cover reveal. Existing card and link interactions run above the decorative layers.
+
+StarBorder uses the upstream TSX and CSS without additional dependencies. `../HeroSection.tsx` applies the pale green 7-second orbit to the “查看项目实践” link. Repository and preview links use the site's outline button.
+
+## GooeyNav
+
+Fetched on 2026-12-02 from https://reactbits.dev/r/GooeyNav-TS-CSS.json with no additional runtime dependencies. The color lookup accepts the site's CSS theme variables, and button groups expose their label, controlled panel, and pressed state. `../projects/ProjectDetail.tsx` supplies the available project views and owns the selection.
+
+## FlexCarousel
+
+Fetched on 2026-12-02 from https://reactbits.dev/r/FlexCarousel-TS-CSS.json. The WebGL2 renderer uses `ogl`. The gallery uses the component's captions, drag and focus interactions, and lets vertical wheel events scroll the modal. Site adaptations localize the label, use the screenshot dimensions, reset on group changes, and report unavailable WebGL2 to the native scrolling fallback.
+
+## JellyRadio
+
+Uses the official TS-CSS registry source at https://reactbits.dev/r/JellyRadio-TS-CSS.json. The project gallery uses the small variant below the carousel with the Figma colors and the existing `motion` dependency.
+
+## WarmTooltip
+
+Fetched on 2026-12-02 from https://reactbits.dev/r/WarmTooltip-TS-CSS.json. The architecture view uses one group with the default motion settings. The group accepts a portal container for native dialogs, waits for the browser before positioning, and switches sides when the preferred placement would clip at the viewport edge. An active keyboard tooltip handles Escape before the modal. The existing `motion` and `react-dom` packages satisfy the registry dependencies.
