@@ -603,9 +603,8 @@ const FlexCarousel = ({
       touch: false,
       samples: [] as { position: number; t: number }[]
     };
-    const introState = { kind: 'none', t: 0, running: false, done: false, readyAt: 0 };
+    const introState = { kind: 'none', t: 0, speed: 1, running: false, done: false, readyAt: 0 };
     let instances: Instance[] = [];
-    let fadeInImages = true;
 
     const loadSlot = (item: FlexCarouselItem, index: number): Slot => {
       const texture = new Texture(gl, {
@@ -614,11 +613,12 @@ const FlexCarousel = ({
         magFilter: gl.LINEAR,
         anisotropy
       });
+      const aspect = item.width && item.height ? item.width / item.height : undefined;
       const slot: Slot = {
         item,
         index,
         texture,
-        aspect: item.width && item.height ? item.width / item.height : 0.8,
+        aspect: aspect ?? 0.8,
         loaded: false,
         failed: false,
         ready: 0,
@@ -634,25 +634,28 @@ const FlexCarousel = ({
         texture.image = image;
         texture.update();
         slot.image = [image.naturalWidth || 1, image.naturalHeight || 1];
-        slot.aspect = slot.image[0] / slot.image[1];
-        try {
-          const probe = document.createElement('canvas');
-          probe.width = 8;
-          probe.height = 8;
-          const ctx = probe.getContext('2d', { willReadFrequently: true });
-          if (ctx) {
-            ctx.drawImage(image, 0, 0, 8, 8);
-            const data = ctx.getImageData(0, 0, 8, 8).data;
-            const avg = [0, 0, 0];
-            for (let i = 0; i < data.length; i += 4) {
-              avg[0] += data[i];
-              avg[1] += data[i + 1];
-              avg[2] += data[i + 2];
+        if (aspect === undefined) slot.aspect = slot.image[0] / slot.image[1];
+        // A visible placeholder keeps its color while the image fades over it.
+        if (!introState.running && !introState.done) {
+          try {
+            const probe = document.createElement('canvas');
+            probe.width = 8;
+            probe.height = 8;
+            const ctx = probe.getContext('2d', { willReadFrequently: true });
+            if (ctx) {
+              ctx.drawImage(image, 0, 0, 8, 8);
+              const data = ctx.getImageData(0, 0, 8, 8).data;
+              const avg = [0, 0, 0];
+              for (let i = 0; i < data.length; i += 4) {
+                avg[0] += data[i];
+                avg[1] += data[i + 1];
+                avg[2] += data[i + 2];
+              }
+              slot.color = avg.map(v => v / 64 / 255);
             }
-            slot.color = avg.map(v => v / 64 / 255);
+          } catch {
+            // Keep the default color when the image cannot be sampled.
           }
-        } catch {
-          slot.color = [0.5, 0.5, 0.5];
         }
         slot.loaded = true;
         dirty = true;
@@ -674,7 +677,6 @@ const FlexCarousel = ({
     };
 
     const setItems = (next: FlexCarouselItem[]) => {
-      fadeInImages = slots.length > 0 || settingsRef.current?.intro !== 'none';
       slots.forEach(slot => slot.dispose());
       slots = next.map(loadSlot);
       activeIndex = -1;
@@ -764,8 +766,8 @@ const FlexCarousel = ({
       start();
     };
 
-    const skipIntro = () => {
-      if (introState.running) introState.t = 1;
+    const accelerateIntro = () => {
+      if (introState.running) introState.speed = 2;
     };
 
     const introEffects = (span: number, crossSpan: number, vertical: boolean) => {
@@ -822,7 +824,13 @@ const FlexCarousel = ({
       introState.running = introState.kind !== 'none';
       introState.done = !introState.running;
       introState.t = 0;
-      if (introState.done) setRevealed(true);
+      introState.speed = 1;
+      if (introState.done) {
+        for (const slot of slots) {
+          if (slot.loaded) slot.ready = 1;
+        }
+        setRevealed(true);
+      }
       if (introState.kind === 'spin') {
         const distance = m.loop * 1.6 + (m.vertical ? height : width);
         pos = goal + distance;
@@ -894,7 +902,7 @@ const FlexCarousel = ({
         }
       }
       if (introState.running) {
-        introState.t = Math.min(1, introState.t + dt / (INTRO_DURATION[introState.kind] || 1));
+        introState.t = Math.min(1, introState.t + dt * introState.speed / (INTRO_DURATION[introState.kind] || 1));
         if (introState.t >= 1) {
           introState.running = false;
           introState.done = true;
@@ -1003,7 +1011,7 @@ const FlexCarousel = ({
       for (let i = 0; i < n; i++) {
         const slot = slots[i];
         if (slot.loaded && slot.ready < 1) {
-          slot.ready = fadeInImages ? Math.min(1, slot.ready + dt / 0.45) : 1;
+          slot.ready = Math.min(1, slot.ready + dt / 0.45);
           animating = true;
         }
       }
@@ -1019,8 +1027,10 @@ const FlexCarousel = ({
         const shrink = 1 - clamp01(s.squeeze) * energy;
         const centerOffset = wrap(m.centers[current] - pos, m.loop);
         const centerLength = m.lengths[current];
-        const readingAmount = introState.done && !pointer.dragging
-          ? 1 - easeInOut(Math.abs(centerOffset) / Math.max(centerLength * 0.22, 1)) : 0;
+        const neighbor = (current + (centerOffset > 0 ? n - 1 : 1)) % n;
+        // Finish easing at the midpoint where the nearest card changes.
+        const handoffDistance = (centerLength + m.lengths[neighbor]) / 4 + m.gap / 2;
+        const readingAmount = 1 - easeInOut(Math.abs(centerOffset) / Math.max(handoffDistance, 1));
         const draws: Draw[] = [];
         for (let i = 0; i < n; i++) {
           const w = m.widths[i];
@@ -1045,6 +1055,7 @@ const FlexCarousel = ({
           }
         }
         draws.sort((a, b) => Math.abs(b.rel) - Math.abs(a.rel));
+        const centeredDraw = draws.findLast(draw => draw.i === current && Math.abs(draw.rel - centerOffset) < 1);
         let first = true;
         for (const draw of draws) {
           const slot = slots[draw.i];
@@ -1056,8 +1067,7 @@ const FlexCarousel = ({
           cardProgram.uniforms.uReady.value = slot.ready;
           const shift = reducedMotion ? 0 : Math.max(-1, Math.min(1, draw.rel / (span * 0.75)));
           cardProgram.uniforms.uShift.value = vertical ? [0, shift] : [shift, 0];
-          const centered = draw.i === current && Math.abs(draw.rel - centerOffset) < 1;
-          cardProgram.uniforms.uTextureZoom.value = centered ? 1.08 - 0.08 * readingAmount : 1.08;
+          cardProgram.uniforms.uTextureZoom.value = draw === centeredDraw ? 1.08 - 0.08 * readingAmount : 1.08;
           cardProgram.uniforms.uPlaceholder.value = slot.color;
           renderer.render({ scene: cardMesh, target, clear: first });
           first = false;
@@ -1096,8 +1106,10 @@ const FlexCarousel = ({
         lensUniforms.uCurl.value = s.curl === 'rise' ? 1 : s.curl === 'fall' ? -1 : 0;
         lensUniforms.uDispersion.value = s.dispersion * 0.12 * (1 + Math.abs(deform) * liquidAmount * 1.2);
         lensUniforms.uStrength.value = effects.strength;
-        const bandCenter = (vertical ? homeY - height : homeX) + centerOffset;
-        lensUniforms.uReadingBand.value = [bandCenter, centerLength * shrink / 2, readingAmount];
+        lensUniforms.uReadingBand.value = centeredDraw
+          ? [vertical ? centeredDraw.y - height : centeredDraw.x,
+            (vertical ? centeredDraw.ch : centeredDraw.cw) / 2, readingAmount]
+          : [0, 0, 0];
         lensUniforms.uSceneAlpha.value = effects.sceneAlpha;
         renderer.render({ scene: lensMesh });
       }
@@ -1119,7 +1131,7 @@ const FlexCarousel = ({
     const onPointerDown = (e: PointerEvent) => {
       if (!e.isPrimary || e.button > 0) return;
       clickReady = false;
-      skipIntro();
+      accelerateIntro();
       const [x, y] = localPoint(e);
       pointer.down = true;
       pointer.id = e.pointerId;
@@ -1274,7 +1286,7 @@ const FlexCarousel = ({
       const horizontal = Math.abs(dx) > Math.abs(dy);
       if (!horizontal && !s.captureWheel) return;
       e.preventDefault();
-      skipIntro();
+      accelerateIntro();
       interactedAt = performance.now();
       const delta = Math.max(-120, Math.min(120, (horizontal ? dx : dy) * unit));
       goal += delta * 1.25;
@@ -1289,12 +1301,12 @@ const FlexCarousel = ({
       const m = metrics(s);
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
         e.preventDefault();
-        skipIntro();
+        accelerateIntro();
         interactedAt = performance.now();
         step(m, 1);
       } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
         e.preventDefault();
-        skipIntro();
+        accelerateIntro();
         interactedAt = performance.now();
         step(m, -1);
       } else if (e.key === 'Home') {
