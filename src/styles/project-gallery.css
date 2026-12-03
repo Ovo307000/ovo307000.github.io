@@ -32,6 +32,11 @@
   height: calc(var(--gallery-track-height, 50dvh) + var(--gallery-gap) + var(--gallery-caption-height, 39px));
 }
 
+.project-gallery[data-landscape-track] .project-gallery-browse {
+  --gallery-inline-inset: 12px;
+  width: max(0px, calc(100% - 2 * var(--gallery-inline-inset)));
+}
+
 .project-gallery[data-compact-track] .project-gallery-browse {
   --gallery-fitted-track-height: max(0px, calc(100% - var(--gallery-gap) - var(--gallery-caption-height, 39px)));
 }
