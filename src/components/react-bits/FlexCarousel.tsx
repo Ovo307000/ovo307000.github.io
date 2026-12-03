@@ -310,6 +310,13 @@ uniform vec3 uReadingBand;
 uniform float uSceneAlpha;
 out vec4 fragColor;
 
+vec4 sampleScene(vec2 uv, vec2 gx, vec2 gy) {
+  // The render target clamps to its edge, so fade out samples beyond the scene.
+  vec2 edgePixels = min(uv, 1.0 - uv) * uResolution * uDpr;
+  vec2 coverage = clamp(edgePixels + 0.5, 0.0, 1.0);
+  return textureGrad(tScene, uv, gx, gy) * (coverage.x * coverage.y);
+}
+
 void main() {
   vec2 frag = gl_FragCoord.xy / uDpr;
   vec2 uv = frag / uResolution;
@@ -348,7 +355,7 @@ void main() {
   gx *= min(1.0, 3.0 / max(length(gx * texels), 1e-4));
   gy *= min(1.0, 3.0 / max(length(gy * texels), 1e-4));
 
-  vec4 color = textureGrad(tScene, shifted, gx, gy);
+  vec4 color = sampleScene(shifted, gx, gy);
   vec2 spread = across * (side * slope * uFlow * strength) / uResolution * uDispersion;
   float spreadPx = length(spread * texels);
   if (color.a > 0.002 && spreadPx > 0.25) {
@@ -357,7 +364,7 @@ void main() {
     vec3 sumWeight = vec3(0.0);
     for (int i = 0; i < ${TAPS}; i++) {
       float s = (float(i) + 0.5) / float(${TAPS});
-      vec4 c = textureGrad(tScene, shifted + spread * (s - 0.5), gx, gy);
+      vec4 c = sampleScene(shifted + spread * (s - 0.5), gx, gy);
       vec3 w = max(1.0 - abs(vec3(s) - vec3(0.15, 0.5, 0.85)) * 2.6, 0.0) * c.a;
       sumColor += c.rgb * (w / max(c.a, 0.002));
       sumWeight += w;
