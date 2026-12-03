@@ -27,7 +27,6 @@ function subscribeToNarrowScreen(notify: () => void) {
 function measureGalleryLayout(
   gallery: HTMLElement,
   group: ProjectScreenshotGroup,
-  trackWidth: number,
   categories: HTMLElement | null,
   captionHeight: number,
 ): GalleryLayout {
@@ -35,7 +34,7 @@ function measureGalleryLayout(
   const browseHeight = Math.max(1, gallery.clientHeight - (categories ? categories.offsetHeight + gap : 0));
   const available = Math.max(1, Math.floor(browseHeight - captionHeight - gap));
   const tallestAspect = Math.max(...group.screenshots.map(({ width, height }) => height / width));
-  const slideMax = trackWidth * tallestAspect;
+  const slideMax = gallery.clientWidth * tallestAspect;
   const gapAround = group.screenshots.length > 1 ? SLIDE_GAP * 2 : 0;
   const activeShare = group.screenshots.length > 1 ? 1 + MIN_NEIGHBOR_SHARE * 2 : 1;
   const cardHeight = Math.max(1, Math.min(slideMax, (available - gapAround) / activeShare));
@@ -50,19 +49,18 @@ function useGalleryLayout(
   const [layout, setLayout] = useState<GalleryLayout | null>(null);
   useLayoutEffect(() => {
     const gallery = galleryRef.current;
-    const browse = gallery?.querySelector<HTMLElement>('.project-gallery-browse');
-    if (!gallery || !browse) return;
+    if (!gallery) return;
     const categories = gallery.querySelector<HTMLElement>('.project-gallery-groups');
-    const caption = browse.querySelector<HTMLElement>('.flex-carousel__caption, .project-gallery-caption');
+    const caption = gallery.querySelector<HTMLElement>('.flex-carousel__caption, .project-gallery-caption');
     const measure = () => {
-      if (!browse.clientWidth || !gallery.clientHeight || !gallery.closest('[data-project-pane="current"]')) return;
-      const next = measureGalleryLayout(gallery, group, browse.clientWidth, categories, caption?.offsetHeight ?? 0);
+      if (!gallery.clientWidth || !gallery.clientHeight || !gallery.closest('[data-project-pane="current"]')) return;
+      const next = measureGalleryLayout(gallery, group, categories, caption?.offsetHeight ?? 0);
       setLayout(previous => previous?.height === next.height && previous.browseHeight === next.browseHeight
         && previous.cardHeight === next.cardHeight
         && previous.captionHeight === next.captionHeight ? previous : next);
     };
     const observer = new ResizeObserver(measure);
-    [gallery, browse, categories, caption].forEach(node => { if (node) observer.observe(node); });
+    [gallery, categories, caption].forEach(node => { if (node) observer.observe(node); });
     measure();
     return () => observer.disconnect();
   }, [galleryRef, group, fallback]);
@@ -115,7 +113,6 @@ export default function ProjectGallery({ groups }: { groups: ProjectScreenshotGr
   const vertical = useSyncExternalStore(subscribeToNarrowScreen, () => window.matchMedia(NARROW_SCREEN).matches, () => false);
   const galleryRef = useRef<HTMLDivElement>(null);
   const group = groups[selection.index];
-  const landscapeTrack = vertical && group.screenshots.some(({ width, height }) => width > height);
   const fallback = noWebGL || Boolean(reducedMotion);
   const value = group.label;
   const layout = useGalleryLayout(galleryRef, group, fallback);
@@ -129,7 +126,6 @@ export default function ProjectGallery({ groups }: { groups: ProjectScreenshotGr
   } as CSSProperties : undefined;
   return (
     <div ref={galleryRef} className="project-gallery" data-axis={vertical ? 'y' : 'x'}
-      data-landscape-track={landscapeTrack ? '' : undefined}
       data-compact-track={compactTrack ? '' : undefined} style={trackStyle}>
       <div className="project-gallery-browse">
         {fallback
