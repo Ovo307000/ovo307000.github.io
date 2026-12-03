@@ -131,7 +131,7 @@ export default function ProjectGallery({ groups }: { groups: ProjectScreenshotGr
         {fallback
           ? <GalleryFallback key={value} group={group} vertical={vertical} />
           : <FlexCarousel items={group.screenshots} ariaLabel={`${value}截图轮播`}
-              axis={vertical ? 'y' : 'x'} gap={vertical ? SLIDE_GAP : undefined}
+              axis={vertical ? 'y' : 'x'} gap={vertical ? SLIDE_GAP : undefined} squeeze={0}
               cardHeight={vertical && layout ? layout.cardHeight / layout.height : compactTrack ? 0.8 : undefined}
               intro={selection.hasChanged ? 'rise' : 'none'}
               onUnavailable={() => setNoWebGL(true)} captureWheel={false} />}
