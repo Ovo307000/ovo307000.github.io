@@ -11,41 +11,28 @@
 }
 
 .project-gallery-browse {
-  --gallery-desktop-height: 302px;
-  position: relative;
+  --gallery-height: 302px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   width: 100%;
   min-width: 0;
   min-height: 0;
-  flex: 0 1 auto;
-  height: min(var(--gallery-desktop-height), var(--gallery-browse-height, 100%));
+  flex: 0 1 var(--gallery-height);
 }
 
 @container (min-width: 900px) {
-  .project-gallery-browse { --gallery-desktop-height: 378px; }
+  .project-gallery-browse { --gallery-height: 378px; }
 }
 
-.project-gallery[data-axis='y'] .project-gallery-browse {
-  --gallery-fitted-track-height: min(
-    var(--gallery-track-height, 50dvh),
-    max(0px, calc(100% - var(--gallery-gap) - var(--gallery-caption-height, 39px)))
-  );
-  height: calc(var(--gallery-track-height, 50dvh) + var(--gallery-gap) + var(--gallery-caption-height, 39px));
+.project-gallery-stage {
+  flex: 1 1 0;
+  min-height: 0;
+  isolation: isolate;
 }
 
-.project-gallery[data-compact-track] .project-gallery-browse {
-  --gallery-fitted-track-height: max(0px, calc(100% - var(--gallery-gap) - var(--gallery-caption-height, 39px)));
-}
-
-.project-gallery:is([data-axis='y'], [data-compact-track]) .flex-carousel {
-  height: var(--gallery-fitted-track-height);
-  overflow: visible;
-}
-
-.project-gallery[data-compact-track] .flex-carousel__caption {
-  top: calc(100% + var(--gallery-gap));
-}
-
-.project-gallery-browse > :is(.flex-carousel, .project-gallery-track):focus-visible {
+.project-gallery-stage .project-gallery-track:focus-visible,
+.project-gallery-stage .circular-gallery:has([data-gallery-list] :focus-visible) {
   box-shadow: inset 0 0 0 2px var(--accent);
 }
 
@@ -67,8 +54,7 @@
 }
 
 .project-gallery-caption {
-  position: absolute;
-  inset: min(calc(75% + 22px), max(0px, 100% - var(--gallery-caption-height, 39px))) 0 auto;
+  flex: 0 0 auto;
   display: grid;
   margin: 0;
   justify-items: center;
@@ -78,10 +64,9 @@
   font-weight: 500;
   line-height: 1.35;
   text-align: center;
-  pointer-events: none;
 }
 
-.project-gallery-caption span:last-child {
+.project-gallery-caption .gallery-caption-motion__count {
   color: var(--secondary);
   font-size: 12px;
   font-weight: 400;
@@ -90,12 +75,9 @@
 }
 
 .project-gallery-track {
-  position: absolute;
-  inset: 25% 0 auto;
   display: flex;
-  align-items: stretch;
   gap: 12px;
-  height: 50%;
+  height: 100%;
   overflow: auto hidden;
   scroll-snap-type: inline mandatory;
   overscroll-behavior-inline: contain;
@@ -105,54 +87,32 @@
 .project-gallery-track::-webkit-scrollbar { display: none; }
 
 .project-gallery-slide {
-  display: block;
-  flex: 0 0 auto;
-  height: 100%;
-  scroll-snap-align: start;
-}
-
-.project-gallery-track img {
-  height: 100%;
-  width: auto;
-}
-
-.project-gallery[data-axis='y'] .project-gallery-track {
-  inset: 0 0 auto;
-  height: var(--gallery-fitted-track-height);
-  flex-direction: column;
-  align-items: center;
-  gap: var(--gallery-slide-gap, 9px);
-  padding-block: calc((var(--gallery-track-height, 50dvh) - var(--gallery-card-height, 32dvh)) / 2);
-  box-sizing: border-box;
-  overflow: hidden auto;
-  scroll-snap-type: block mandatory;
-  overscroll-behavior-block: contain;
-}
-
-.project-gallery[data-axis='y'] .project-gallery-slide {
-  height: var(--gallery-card-height, 32dvh);
-  width: 100%;
+  flex: 0 0 100%;
+  min-width: 0;
   scroll-snap-align: center;
-  scroll-snap-stop: always;
 }
 
-.project-gallery[data-axis='y'] .project-gallery-track img {
+.project-gallery-slide img {
   width: 100%;
-  margin-inline: auto;
+  height: 100%;
   object-fit: contain;
 }
 
-.project-gallery[data-axis='y'] .project-gallery-slide:not([aria-current]) {
-  opacity: .72;
-}
+@media (max-width: 767px) {
+  .project-gallery-browse { --gallery-height: 414px; }
 
-.project-gallery[data-compact-track] .project-gallery-track {
-  inset: calc(var(--gallery-fitted-track-height) * 0.1) 0 auto;
-  height: calc(var(--gallery-fitted-track-height) * 0.8);
-}
+  .project-gallery-track {
+    box-sizing: border-box;
+    flex-direction: column;
+    gap: 9px;
+    padding-block: 16%;
+    overflow: hidden auto;
+    scroll-snap-type: block mandatory;
+    overscroll-behavior-block: contain;
+  }
 
-.project-gallery:is([data-axis='y'], [data-compact-track]) .project-gallery-browse > .project-gallery-caption {
-  inset: calc(var(--gallery-fitted-track-height) + var(--gallery-gap)) 0 auto;
+  .project-gallery-slide { flex-basis: 100%; }
+  .project-gallery-slide:not([aria-current]) { opacity: .72; }
 }
 
 @media (max-height: 520px) {

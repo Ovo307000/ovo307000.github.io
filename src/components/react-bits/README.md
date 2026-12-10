@@ -51,9 +51,9 @@ StarBorder uses the upstream TSX and CSS without additional dependencies. `../He
 
 Fetched on 2026-12-02 from https://reactbits.dev/r/GooeyNav-TS-CSS.json with no additional runtime dependencies. The color lookup accepts the site's CSS theme variables, and button groups expose their label, controlled panel, and pressed state. `../projects/ProjectDetail.tsx` supplies the available project views and owns the selection.
 
-## FlexCarousel
+## CircularGallery
 
-Fetched on 2026-12-02 from https://reactbits.dev/r/FlexCarousel-TS-CSS.json. The WebGL2 renderer uses `ogl`. Below 768px, `ProjectGallery` sizes the vertical track from the dialog space and the screenshot aspect ratios. Both directions share the lens parameters and intro easing. The centered slide settles to the full original framing while the lens continues to affect its neighbors. Vertical wheel events scroll the dialog. The native scrolling fallback shares the measured layout.
+Fetched on 2026-12-11 from https://reactbits.dev/r/CircularGallery-TS-CSS.json. Uses WebGL2 directly and adds no npm dependencies. `ProjectGallery` displays the snapped slide's title and counter, and follows the visible slide closest to the center while the user drags. Both use `GalleryCaptionMotion`, shared with Flex Carousel. The local integration exposes renderer readiness to the project view transition, disables wheel capture inside the dialog, and selects the native gallery when WebGL2 is unavailable.
 
 ## JellyRadio
 
