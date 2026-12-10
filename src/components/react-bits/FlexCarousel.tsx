@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Renderer, Program, Mesh, Triangle, Plane, Texture, RenderTarget } from 'ogl';
+import { GalleryCaptionMotion } from './GalleryCaptionMotion';
 
 import './FlexCarousel.css';
 
@@ -376,23 +377,6 @@ void main() {
   fragColor = color * uSceneAlpha;
 }
 `;
-
-const Digits = ({ value }: { value: number }) => (
-  <span className="flex-carousel__digits">
-    {String(value)
-      .padStart(2, '0')
-      .split('')
-      .map((digit, index) => (
-        <span key={index} className="flex-carousel__digit">
-          <span className="flex-carousel__reel" style={{ transform: `translateY(${-Number(digit) * 10}%)` }}>
-            {'0123456789'.split('').map(n => (
-              <span key={n}>{n}</span>
-            ))}
-          </span>
-        </span>
-      ))}
-  </span>
-);
 
 const FlexCarousel = ({
   items = DEFAULT_ITEMS,
@@ -1409,15 +1393,8 @@ const FlexCarousel = ({
     >
       {captions && current && (
         <div className="flex-carousel__caption" aria-hidden="true" data-pending={revealed ? undefined : ''}>
-          <span key={active} className="flex-carousel__title">
-            {current.title || current.alt}
-            {current.subtitle && <span className="flex-carousel__subtitle">{current.subtitle}</span>}
-          </span>
-          <span className="flex-carousel__count">
-            <Digits value={active + 1} />
-            <span className="flex-carousel__slash">/</span>
-            <span>{String(list.length).padStart(2, '0')}</span>
-          </span>
+          <GalleryCaptionMotion title={current.title || current.alt || ''} subtitle={current.subtitle}
+            index={active} total={list.length} />
         </div>
       )}
       <div className="flex-carousel__live" aria-live="polite" aria-atomic="true">
