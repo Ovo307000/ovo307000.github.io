@@ -15,7 +15,7 @@
   "hero": {
     "title": "从应用开发，",
     "accent": "到部署与运维。",
-    "summary": "计算机科学与技术专业本科，有 Java、TypeScript 项目开发与 Linux 应用部署实践。项目涉及业务平台、Web 应用与模组开发工作区，也关注 Docker 部署、日志排查和脚本辅助。",
+    "summary": "我用 Java 开发外卖下单和公寓预约功能，也用 TypeScript 做过动物领养平台。应用部署到 Linux 后，我会结合容器状态和日志排查问题。",
     "primaryAction": "查看项目实践",
     "secondaryAction": "在线预览简历"
   },
@@ -35,7 +35,7 @@
   "projectsSection": {
     "eyebrow": "$ ls ./projects/",
     "title": "项目实践",
-    "description": "从 Java 业务系统到 TypeScript Web 应用，以及游戏模组开发工作区。",
+    "description": "这里有三个应用和一个游戏模组工作区。打开项目可以查看实现细节。",
     "developmentLabel": "开发实践",
     "previewAction": "在线预览",
     "adminPreviewAction": "管理端预览"
@@ -51,7 +51,7 @@
       "summary": "餐饮管理与点餐系统，覆盖商家后台和点餐小程序。",
       "developmentHighlights": [
         "管理后台：菜品、套餐、订单与员工管理。",
-        "点餐小程序：浏览、下单与支付等业务流程。"
+        "点餐小程序：浏览菜品、下单和模拟支付。"
       ],
       "highlights": [
         "在 Linux 搭建 JDK、MySQL、Redis、Nginx 运行环境并部署应用。",
@@ -65,7 +65,7 @@
       "previewLabel": "客户端预览",
       "previewAdminUrl": "https://resume-sky-admin.pages.dev/",
       "practiceLabel": "部署与维护",
-      "teaser": "面向餐饮商家和点餐用户，支持菜品、套餐和订单管理，以及小程序点餐与支付。用 Docker Compose 编排服务，并通过 Nginx 反向代理。",
+      "teaser": "小程序支持下单和模拟支付，订单未支付超过 15 分钟会自动取消。用 Docker Compose 部署服务，用 Nginx 转发请求。",
       "coverBrand": "苍穹外卖", "coverHeadline": "餐饮管理与点餐"
     },
     {
@@ -92,7 +92,7 @@
       "previewLabel": "租客端预览",
       "previewAdminUrl": "https://resume-lease-admin.pages.dev/",
       "practiceLabel": "部署与维护",
-      "teaser": "为租客提供找房、看房预约和租约管理，后台负责房源与租赁业务。用 Docker Compose 部署，并用 Shell 脚本处理备份和日志清理。",
+      "teaser": "租客可以筛选房源、预约看房，运营人员在后台管理租约。我用 Docker Compose 部署服务，用 Shell 脚本备份数据、清理日志。",
       "coverBrand": "尚庭公寓", "coverHeadline": "房源 · 预约 · 租约"
     },
     {
@@ -105,7 +105,7 @@
       "repositoryUrl": "https://github.com/Ovo307000/pawlink", "practiceLabel": "工程实践",
       "previewUrl": "https://resume-pawlink.solowzl.workers.dev/animals",
       "previewConnectionOnly": true,
-      "teaser": "面向动物救助与领养，支持发布动物信息、提交领养申请和管理员审核。使用 Next.js、TypeScript 和 Prisma 实现业务流程，数据存储在 PostgreSQL。",
+      "teaser": "领养申请可以先存草稿。管理员发现资料不全时，申请人可以补交后再送审。我用 Next.js 和 TypeScript 开发表单，用 Prisma 将数据写入 PostgreSQL。",
       "coverBrand": "PawLink", "coverHeadline": "用领养替代购买"
     },
     {
@@ -117,30 +117,30 @@
       "technologies": ["Lua", "C++", "ASI", "原生插件", "模组开发", "分析记录"],
       "repositoryUrl": "https://github.com/Ovo307000/kcd2-mods", "practiceLabel": "工作区实践",
       "previewUrl": null,
-      "teaser": "围绕《天国：拯救 2》开展 Lua 模组和 C++ 原生 ASI 插件实践。工作区整理代码、分析记录和参考资料，并记录模组装载、验证与打包流程。",
+      "teaser": "我把《天国：拯救 2》的 Lua 模组和 C++ 原生 ASI 插件放在同一个工作区，按玩法整理代码和分析记录，并写下装载、验证和打包步骤。",
       "coverBrand": "KCD II", "coverHeadline": "模组开发工作区"
     }
   ],
   "skillsSection": {
     "eyebrow": "$ cat ./skills.conf",
     "title": "技术能力",
-    "description": "从业务功能开发到服务部署与排障，主要实践方向是 Java、TypeScript 和 Linux。也会用脚本处理重复的维护工作，并持续探索游戏模组开发。"
+    "description": "我用 Java 和 TypeScript 开发应用，用 Docker Compose 部署服务，把定期备份和日志清理交给脚本。"
   },
   "skills": [
-    {"number": "03", "title": "系统与脚本", "tools": ["Linux", "Shell", "Python", "crontab"], "description": "在 Linux 上管理用户权限、进程和磁盘，结合服务状态与日志定位运行异常。用 Shell 和 crontab 自动执行部署检查、日志切割与数据库备份。", "icon": "terminal"},
-    {"number": "04", "title": "容器与部署", "tools": ["Docker", "Compose", "Nginx", "Tomcat"], "description": "为苍穹外卖和尚庭公寓编写 Docker 部署配置，用 Compose 统一启停应用和依赖服务。配置 Nginx 反向代理与静态资源访问，并调整 Tomcat 连接参数。", "icon": "container"},
-    {"number": "05", "title": "数据与云服务", "tools": ["MySQL", "Redis", "MinIO", "OSS / S3"], "description": "在项目中配置 MySQL、Redis 和 MinIO，处理数据库备份和文件存储。做过阿里云、AWS 和 Cloudflare 配置，涉及 OSS / S3 对象存储与 CDN 加速。", "icon": "database"},
-    {"number": "01", "title": "应用开发", "tools": ["Java", "Maven", "SQL", "Git"], "description": "在手写 Java 项目中开发外卖订单、公寓预约和租约管理等业务。使用 Maven 管理项目依赖，结合应用配置和日志排查运行问题。", "icon": "code"},
-    {"number": "02", "title": "Web 开发", "tools": ["TypeScript", "React", "Next.js", "Prisma"], "description": "在 PawLink 中用 Next.js、React 和 TypeScript 实现动物信息发布、领养申请和管理员审核。用 Prisma 和 PostgreSQL 组织数据访问，按业务拆分组件与服务端操作，并配置类型检查和测试。", "icon": "code"},
-    {"number": "06", "title": "模组实践", "tools": ["Lua", "C++", "ASI", "Git"], "description": "围绕《天国：拯救 2》实践 Lua 脚本和 C++ 原生 ASI 插件开发。按用途整理玩法分析、代码与参考资料，并记录模组装载、验证和打包步骤。", "icon": "gamepad-2"}
+    {"number": "03", "title": "系统与脚本", "tools": ["Linux", "Shell", "Python", "crontab"], "description": "在 Linux 上检查权限、进程和磁盘占用，结合日志定位服务异常。编写 Shell 脚本检查部署，用 crontab 定时切割日志、备份数据库。", "icon": "terminal"},
+    {"number": "04", "title": "容器与部署", "tools": ["Docker", "Compose", "Nginx", "Tomcat"], "description": "编写 Dockerfile 构建应用镜像，用 Compose 统一启停应用和依赖服务。配置 Nginx 反向代理和静态资源访问，调整 Tomcat 连接参数。", "icon": "container"},
+    {"number": "05", "title": "数据与云服务", "tools": ["MySQL", "Redis", "MinIO", "OSS / S3"], "description": "配置 MySQL、Redis 和 MinIO，备份数据库并管理上传文件。使用过阿里云、AWS 和 Cloudflare，配置过 OSS、S3 对象存储和 CDN 加速。", "icon": "database"},
+    {"number": "01", "title": "应用开发", "tools": ["Java", "Maven", "SQL", "Git"], "description": "用 Spring Boot 开发下单、看房预约和租约管理接口，用 MyBatis 查询数据。通过 Maven 管理依赖，用 Git 管理版本。", "icon": "code"},
+    {"number": "02", "title": "Web 开发", "tools": ["TypeScript", "React", "Next.js", "Prisma"], "description": "用 Next.js 和 React 开发领养申请表单，用 Zod 校验输入。服务端通过 Prisma 事务同时写入申请、会话和通知。", "icon": "code"},
+    {"number": "06", "title": "模组实践", "tools": ["Lua", "C++", "ASI", "Git"], "description": "为《天国：拯救 2》编写 Lua 脚本和 C++ 原生 ASI 插件，按玩法整理代码与分析记录，记录装载和打包步骤。", "icon": "gamepad-2"}
   ],
   "about": {
     "eyebrow": "$ whoami --about",
-    "englishDescription": "Computer Science and Technology graduate, working with Java / TypeScript applications and Linux deployments. Projects include food ordering, apartment rental and animal adoption platforms. Exploring Lua and C++ game modding, connecting development, deployment and debugging.",
+    "englishDescription": "I studied computer science and am looking for a Java backend or Linux operations role. I built ordering and rental features in Java and an animal adoption platform in TypeScript. I also deploy applications on Linux and troubleshoot them using container status and application logs.",
     "title": "关于我",
-    "description": "计算机科学与技术专业本科，主要实践方向是 Java / TypeScript 应用开发和 Linux 应用部署。做过餐饮点餐、公寓租赁和动物领养平台，既关注业务功能如何实现，也关注服务部署后能否稳定运行。",
-    "development": "在 Java 项目中，围绕管理后台与移动端业务开展开发和运行实践；在 PawLink 中，涉及 Next.js、React、Prisma 与 PostgreSQL。部署侧使用 Docker Compose、Nginx 和 Shell，结合容器状态与应用日志排查问题。",
-    "exploration": "也在探索 Lua 与 C++ 原生插件方向，把游戏模组开发作为了解软件行为的一条路径。希望把开发、部署和问题定位串起来，让项目不止停留在代码仓库里。",
+    "description": "我本科读的是计算机科学与技术，正在寻找 Java 后端开发或 Linux 运维岗位。做项目时，我喜欢从一个具体问题入手，比如订单一直没付款，系统该怎么处理？",
+    "development": "在苍穹外卖里，我写了定时任务，自动取消超过 15 分钟未支付的订单。在 PawLink 里，我把领养申请、会话和通知放在同一个数据库事务里创建。",
+    "exploration": "写《天国：拯救 2》模组时，我会对照 Lua 脚本和 C++ 插件的运行效果，记录装载方式、验证步骤和打包过程。",
     "focusLabel": "专业方向",
     "focusTitle": "应用开发与运维实践",
     "developmentTitle": "项目实践",
@@ -161,7 +161,7 @@
       "terminalName": "technology",
       "englishDescription": "Technical principles, scripting and software behavior. Learning how features work by investigating practical problems.",
       "tools": ["技术原理", "脚本实践", "软件行为"],
-      "description": "喜欢弄清一个功能背后的工作原理，不只停留在“能用”。关注脚本、服务运行和软件行为，把遇到的问题当作进一步理解技术的入口。",
+      "description": "服务启动失败时，我喜欢顺着日志查下去，看看是配置、依赖还是代码出了问题。弄清原因后，再想想哪些检查可以交给脚本。",
       "icon": "terminal"
     },
     {
@@ -170,7 +170,7 @@
       "terminalName": "open-source",
       "englishDescription": "Development tools, automation and clear documentation. Exploring open-source tools that improve everyday workflows.",
       "tools": ["开发工具", "自动化", "文档配置"],
-      "description": "关注开源工具如何解决日常工作流中的具体问题，例如文件整理、开发辅助与任务自动化。也在意配置是否清楚、文档是否易读，以及工具能否长期维护。",
+      "description": "整理文件时，我常想，哪些重复操作能交给工具？我用 Python 写了 FileMover2，监听目录变化，把文件同步到多处，或按修改时间分批归档。",
       "icon": "code"
     },
     {
@@ -179,14 +179,14 @@
       "terminalName": "game-modding",
       "englishDescription": "Games, Lua scripts, C++ native plugins and mod loading. Organizing code, analysis and references for the Kingdom Come: Deliverance II workspace.",
       "tools": ["Lua", "C++", "模组工作区"],
-      "description": "喜欢游戏里的世界与玩法，也对模组如何改变体验感兴趣。关注 Lua 脚本、原生插件和装载流程，在《天国：拯救 2》模组工作区里整理代码、分析记录与参考资料。",
+      "description": "玩《天国：拯救 2》时，我也会琢磨游戏里的规则是怎么实现的。做模组让我有机会改动脚本，再回到游戏里看看玩法有什么变化。",
       "icon": "gamepad-2"
     }
   ],
   "contact": {
     "eyebrow": "$ ./connect.sh",
     "title": "简历与联系",
-    "description": "期待应用开发、部署与运维相关的工作机会。",
+    "description": "我正在寻找 Java 后端开发或 Linux 运维岗位，欢迎联系我。",
     "githubLabel": "Ovo307000",
     "resumeLabel": "在线预览简历"
   },
