@@ -48,6 +48,11 @@ function createGraph(architecture: ProjectArchitectureData, width: number) {
     const { left, top, width, height } = resolved.rect(resolved.layout.nodes[node.id]);
     return {
       id: node.id, type: 'architectureCard', position: { x: left, y: top }, width, height,
+      // Static rendering runs before React Flow can measure the hidden handles.
+      handles: [
+        { type: 'target', position: Position.Top, x: width / 2, y: 0 },
+        { type: 'source', position: Position.Bottom, x: width / 2, y: height },
+      ],
       data: { title: node.title, details: resolved.details(node), tooltip: node.tooltip, service: node.service },
     };
   });
