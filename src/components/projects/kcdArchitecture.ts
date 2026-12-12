@@ -3,6 +3,8 @@ import {
   type ArchitectureNode, type ProjectArchitectureData,
 } from './architectureLayout';
 
+import { qualityFlows } from './architectureFlows';
+
 interface StageNode extends ArchitectureNode {
   nextLabel?: string;
 }
@@ -172,6 +174,7 @@ export const kcdArchitecture: ProjectArchitectureData = {
   subtitle: 'Lua 画质控制与 C++ 原生插件',
   description: '进入存档后，Lua 读取配置、保留画质原值并向引擎写入参数。ASI 插件由原生加载器独立装载。',
   presentation: 'stacked',
+  flows: qualityFlows,
   nodes: stages.flatMap(stage => stage.nodes),
   connections,
   desktop: stackedLayout(architectureWidths.desktop, false),

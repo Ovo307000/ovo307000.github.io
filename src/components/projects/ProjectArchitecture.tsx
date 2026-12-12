@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   BaseEdge, Handle, MarkerType, Position, ReactFlow,
   type Edge, type EdgeProps, type EdgeTypes, type Node, type NodeProps, type NodeTypes,
@@ -7,15 +7,21 @@ import '@xyflow/react/base.css';
 import WarmTooltip, { WarmTooltipGroup } from '../react-bits/WarmTooltip';
 import {
   architectureWidths, resolveArchitectureLayout,
-  type ArchitectureLink, type ArchitectureNode, type ProjectArchitectureData,
+  type ArchitectureDiagram, type ArchitectureLink, type ArchitectureNode, type ProjectArchitectureData,
 } from './architectureLayout';
 import '../../styles/project-architecture.css';
 
-type CardData = Pick<ArchitectureNode, 'title' | 'details' | 'tooltip' | 'service'>;
+type CardData = Pick<ArchitectureNode, 'title' | 'details' | 'tooltip' | 'service' | 'entryLabel'>;
 type Card = Node<CardData, 'architectureCard'>;
 type Connection = Edge<{ path: string; style?: ArchitectureLink['style'] }, 'architectureConnection'>;
 
 function DiagramCard({ data }: NodeProps<Card>) {
+  if (data.entryLabel) return (
+    <div className="project-architecture-label" style={{ width: '100%' }}>
+      {data.title}
+      <Handle type="source" position={Position.Bottom} isConnectable={false} aria-hidden="true" />
+    </div>
+  );
   return (
     <div className="project-architecture-node">
       <WarmTooltip content={<span className="project-architecture-tooltip-copy">{data.tooltip}</span>}
@@ -41,7 +47,7 @@ const nodeTypes = { architectureCard: DiagramCard } satisfies NodeTypes;
 const edgeTypes = { architectureConnection: DiagramEdge } satisfies EdgeTypes;
 const diagramOptions = { hideAttribution: true };
 
-function createGraph(architecture: ProjectArchitectureData, width: number) {
+function createGraph(architecture: ArchitectureDiagram, width: number) {
   const resolved = resolveArchitectureLayout(architecture, width);
   const titles = new Map(architecture.nodes.map(({ id, title }) => [id, title]));
   const nodes = architecture.nodes.map((node): Card => {
@@ -53,7 +59,8 @@ function createGraph(architecture: ProjectArchitectureData, width: number) {
         { type: 'target', position: Position.Top, x: width / 2, y: 0 },
         { type: 'source', position: Position.Bottom, x: width / 2, y: height },
       ],
-      data: { title: node.title, details: resolved.details(node), tooltip: node.tooltip, service: node.service },
+      data: { title: node.title, details: resolved.details(node), tooltip: node.tooltip,
+        service: node.service, entryLabel: node.entryLabel },
     };
   });
   const connections = architecture.connections.map(connection => {
@@ -82,6 +89,16 @@ function createGraph(architecture: ProjectArchitectureData, width: number) {
 }
 
 export function ProjectArchitecture({ architecture }: { architecture: ProjectArchitectureData }) {
+  return (
+    <div className="project-architecture-series">
+      <Diagram architecture={architecture} />
+      {architecture.flows.map(flow => <Diagram architecture={flow} key={flow.title} />)}
+    </div>
+  );
+}
+
+function Diagram({ architecture }: { architecture: ArchitectureDiagram }) {
+  const diagramId = useId();
   const container = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState<number>(architectureWidths.desktop[0]);
   const [portalContainer, setPortalContainer] = useState<HTMLElement | null>(null);
@@ -103,9 +120,9 @@ export function ProjectArchitecture({ architecture }: { architecture: ProjectArc
   return (
     <div className="project-architecture" ref={container} data-presentation={architecture.presentation}
       style={{ height: graph.height }}
-      role="group" aria-label={architecture.title + '系统架构'} aria-description={architecture.description}>
+      role="group" aria-label={architecture.title} aria-description={architecture.description}>
       <WarmTooltipGroup portalContainer={portalContainer}>
-        <ReactFlow nodes={graph.nodes} edges={graph.edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes}
+        <ReactFlow id={diagramId} nodes={graph.nodes} edges={graph.edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes}
           width={width} height={graph.height} proOptions={diagramOptions}
           nodesDraggable={false} nodesConnectable={false} nodesFocusable={false} edgesFocusable={false}
           elementsSelectable={false} disableKeyboardA11y panOnDrag={false} preventScrolling={false}
@@ -113,6 +130,9 @@ export function ProjectArchitecture({ architecture }: { architecture: ProjectArc
           zoomActivationKeyCode={null} panActivationKeyCode={null} deleteKeyCode={null} />
       </WarmTooltipGroup>
       <div className="project-architecture-annotations" aria-hidden="true">
+        {architecture.presentation === 'flow' && (
+          <span className="project-architecture-group" style={{ left: 0, top: 0 }}>{architecture.title}</span>
+        )}
         {graph.groups.map(({ title, point: [left, top] }) => (
           <span className="project-architecture-group" key={title} style={{ left, top }}>{title}</span>
         ))}

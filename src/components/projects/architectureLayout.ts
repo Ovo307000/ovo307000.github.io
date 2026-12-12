@@ -10,6 +10,7 @@ export interface ArchitectureNode {
   expandedMobileDetails?: string;
   tooltip: string;
   service?: true;
+  entryLabel?: true;
 }
 
 export interface ArchitectureLink {
@@ -33,15 +34,19 @@ export interface ArchitectureLayout {
   routes: Record<string, ArchitectureRoute>;
 }
 
-export interface ProjectArchitectureData {
+export interface ArchitectureDiagram {
   title: string;
-  subtitle: string;
   description: string;
-  presentation?: 'stacked';
+  presentation?: 'stacked' | 'flow';
   nodes: readonly ArchitectureNode[];
   connections: readonly ArchitectureLink[];
   desktop: ArchitectureLayout;
   mobile: ArchitectureLayout;
+}
+
+export interface ProjectArchitectureData extends ArchitectureDiagram {
+  subtitle: string;
+  flows: readonly ArchitectureDiagram[];
   note: string;
   revision: string;
 }
@@ -58,7 +63,7 @@ function blend(regular: number, expanded: number, amount: number) {
   return regular + (expanded - regular) * amount;
 }
 
-export function resolveArchitectureLayout(architecture: ProjectArchitectureData, width: number) {
+export function resolveArchitectureLayout(architecture: ArchitectureDiagram, width: number) {
   const desktop = width >= desktopBreakpoint;
   const layout = desktop ? architecture.desktop : architecture.mobile;
   const [regularWidth, expandedWidth] = desktop ? architectureWidths.desktop : architectureWidths.mobile;

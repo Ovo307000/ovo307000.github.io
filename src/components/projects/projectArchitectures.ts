@@ -1,4 +1,5 @@
 import type { ProjectArchitectureData } from './architectureLayout';
+import { leaseFlows, orderFlows, pawlinkFlows } from './architectureFlows';
 import { kcdArchitecture } from './kcdArchitecture';
 export type { ProjectArchitectureData } from './architectureLayout';
 
@@ -7,6 +8,7 @@ export type { ProjectArchitectureData } from './architectureLayout';
 export const projectArchitectures: Record<string, ProjectArchitectureData> = {
   'sky-take-out': {
     title: '苍穹外卖',
+    flows: orderFlows,
     subtitle: '后台运营与用户点餐',
     description: 'Vue 管理端和微信小程序调用 Spring Boot。MyBatis 持久化至 MySQL，Redis 保存门店营业状态。',
     nodes: [
@@ -69,11 +71,12 @@ export const projectArchitectures: Record<string, ProjectArchitectureData> = {
         'shop-status': { points: [[[248, 281], [248, 343]], [[266, 263], [266, 325]]], label: [[217, 294, 62, 21], [235, 276, 62, 21]] },
       },
     },
-    note: 'Spring Boot 后端来自 ToItheimaVersion，Vue 管理端来自 vibe。微信小程序和演示 H5 是两个客户端。',
+    note: '总览展示管理端与小程序的接口。核价、模拟支付和超时取消流程按 vibe 分支绘制。',
     revision: 'ToItheimaVersion · ffb36bf　/　vibe · f70d938',
   },
   pawlink: {
     title: 'PawLink',
+    flows: pawlinkFlows,
     subtitle: '动物领养与实时聊天',
     description: '浏览器调用 Next.js。Prisma 读写 PostgreSQL，附件存入 MinIO 或 S3，实时消息经 Redis 和 Socket.IO 广播。',
     nodes: [
@@ -148,10 +151,11 @@ export const projectArchitectures: Record<string, ProjectArchitectureData> = {
       },
     },
     note: '消息先写入 PostgreSQL，再通过 Redis Pub/Sub 发布给 Socket.IO 服务，最后广播到对应聊天房间。',
-    revision: 'master · 8a92538',
+    revision: 'master · 6104772',
   },
   lease: {
     title: '尚庭公寓',
+    flows: leaseFlows,
     subtitle: '房源管理与租客服务',
     description: '管理端与租客端对应两套 Spring Boot API。业务数据、验证码和房源图片分别由 MySQL、Redis 和 MinIO 保存。',
     nodes: [

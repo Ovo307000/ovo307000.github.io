@@ -1,3 +1,10 @@
+.project-architecture-series {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  width: 100%;
+}
+
 .project-architecture {
   position: relative;
   width: 100%;
@@ -8,6 +15,7 @@
 
 .project-architecture .react-flow { --xy-background-color: transparent; }
 
+.project-architecture[data-presentation='flow'],
 .project-architecture[data-presentation='stacked'] {
   max-width: 700px;
   margin-inline: auto;
