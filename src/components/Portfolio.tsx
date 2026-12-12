@@ -57,7 +57,7 @@ export function Portfolio() {
       <SiteBackground />
       <PortfolioSections onProject={id => setTarget({ kind: 'project', id })} />
       <SectionDock sections={sections} />
-      <TerminalDialog title={title} open={target !== null} dismiss={privacy.dismiss}
+      <TerminalDialog title={title} open={target !== null} dismiss={privacy.dismiss} waitForReveal={Boolean(project)}
         onClose={privacy.closeDialog} onCloseStart={privacy.cancelUnlock}
         className={project ? 'project-dialog' : target?.kind === 'unlock' ? 'access-dialog' : undefined}>
         {target?.kind === 'unlock' && <ShareCodeTerminal />}

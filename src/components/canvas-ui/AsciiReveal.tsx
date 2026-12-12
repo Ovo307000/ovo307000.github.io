@@ -6,10 +6,11 @@ interface AsciiRevealProps {
   duration?: number;
   className: string;
   whenVisible?: boolean;
+  waitForPreparation?: boolean;
   children: ReactNode;
 }
 
-export function AsciiReveal({ cue, duration, className, whenVisible, children }: AsciiRevealProps) {
+export function AsciiReveal({ cue, duration, className, whenVisible, waitForPreparation, children }: AsciiRevealProps) {
   const content = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -17,8 +18,8 @@ export function AsciiReveal({ cue, duration, className, whenVisible, children }:
     const viewport = layer?.closest<HTMLElement>('.terminal-emulator, .terminal-content');
     if (!layer || !viewport || cue === undefined) { return; }
     const signal = typeof cue === 'string' ? undefined : cue;
-    return playAsciiReveal(layer, viewport, { duration, signal, whenVisible });
-  }, [cue, duration, whenVisible]);
+    return playAsciiReveal(layer, viewport, { duration, signal, whenVisible, waitForPreparation });
+  }, [cue, duration, whenVisible, waitForPreparation]);
 
   return (
     <div className={`ascii-reveal ${className}`}>
