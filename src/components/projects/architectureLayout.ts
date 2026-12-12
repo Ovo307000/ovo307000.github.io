@@ -63,8 +63,10 @@ export function resolveArchitectureLayout(architecture: ProjectArchitectureData,
   const layout = desktop ? architecture.desktop : architecture.mobile;
   const [regularWidth, expandedWidth] = desktop ? architectureWidths.desktop : architectureWidths.mobile;
   const horizontal = (width - regularWidth) / (expandedWidth - regularWidth);
-  const vertical = Math.max(0, Math.min(1, horizontal));
-  const narrowSpacingRange = architecture.presentation === 'stacked' ? 250 : 115;
+  // Keep the full row height until the shorter copy fits the expanded layout.
+  const expandedText = width >= (desktop ? 680 : architectureWidths.mobile[1]);
+  const vertical = expandedText ? 1 : 0;
+  const narrowSpacingRange = architecture.presentation ? 250 : 115;
   const narrowScale = 1 + Math.max(0, narrowTextWrapWidth - width) / narrowSpacingRange;
   const x = (regular: number, expanded = regular) => blend(regular, expanded, horizontal);
   const y = (regular: number, expanded = regular) => blend(regular, expanded, vertical) * narrowScale;
@@ -80,9 +82,9 @@ export function resolveArchitectureLayout(architecture: ProjectArchitectureData,
   const details = (node: ArchitectureNode) => {
     if (desktop && node.desktopDetails) {
       const [regular, expanded = regular] = node.desktopDetails;
-      return width >= 680 ? expanded : regular;
+      return expandedText ? expanded : regular;
     }
-    return !desktop && width >= architectureWidths.mobile[1]
+    return !desktop && expandedText
       ? node.expandedMobileDetails ?? node.details
       : node.details;
   };
