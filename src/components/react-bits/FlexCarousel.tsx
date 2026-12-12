@@ -580,6 +580,7 @@ const FlexCarousel = ({
     let energy = 0;
     let lastPos = 0;
     let clickReady = false;
+    const focus = { index: -1, pending: -1, amount: 0, velocity: 0, target: 0 };
     const lens = { x: 0, y: 0, vx: 0, vy: 0, ready: false };
     const pointer = {
       x: 0,
@@ -676,6 +677,8 @@ const FlexCarousel = ({
       vel = 0;
       layout = null;
       resnap = true;
+      Object.assign(focus, { index: -1, pending: -1, amount: 0, velocity: 0, target: 0 });
+      container.removeAttribute('data-focused');
       setActive(0);
       setRevealed(false);
       introState.running = false;
@@ -759,6 +762,25 @@ const FlexCarousel = ({
 
     const accelerateIntro = () => {
       if (introState.running) introState.speed = 2;
+    };
+
+    const openFocus = (index: number) => {
+      focus.index = index;
+      focus.pending = -1;
+      focus.target = 1;
+      container.setAttribute('data-focused', '');
+      dirty = true;
+      start();
+    };
+
+    const closeFocus = () => {
+      focus.pending = -1;
+      if (!focus.target) return false;
+      focus.target = 0;
+      container.removeAttribute('data-focused');
+      dirty = true;
+      start();
+      return true;
     };
 
     const introEffects = (span: number, crossSpan: number, vertical: boolean) => {
@@ -857,7 +879,7 @@ const FlexCarousel = ({
       const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
       last = now;
       if (!s || !slots.length) {
-        if (visible) raf = requestAnimationFrame(frame);
+        if (visible && !raf) raf = requestAnimationFrame(frame);
         return;
       }
 
@@ -941,9 +963,15 @@ const FlexCarousel = ({
         onChangeRef.current?.(current, itemsRef.current[current]);
       }
 
+      if (focus.pending >= 0 && introState.done && !pointer.down && pos === goal) {
+        if (focus.pending === current) openFocus(current);
+        else focus.pending = -1;
+      }
+
       if (
         s.autoplay &&
         !reducedMotion &&
+        !focus.target &&
         introState.done &&
         !pointer.over &&
         !pointer.down &&
@@ -971,11 +999,27 @@ const FlexCarousel = ({
       deform += deformVel * dt;
       if (Math.abs(deform) > 0.0005 || Math.abs(deformVel) > 0.005) animating = true;
 
+      const focusStiffness = 64;
+      const focusDamping = 2 * Math.sqrt(focusStiffness);
+      focus.velocity += (focusStiffness * (focus.target - focus.amount) - focusDamping * focus.velocity) * dt;
+      focus.amount += focus.velocity * dt;
+      if (Math.abs(focus.target - focus.amount) < 0.0005 && Math.abs(focus.velocity) < 0.001) {
+        focus.amount = focus.target;
+        focus.velocity = 0;
+      } else {
+        animating = true;
+      }
+      const focusAmount = clamp01(focus.amount);
+      const focusWidth = m.widths[focus.index] ?? width;
+      const focusHeight = m.heights[focus.index] ?? height;
+      const focusScale = Math.max(1, Math.min(1.3, height * 0.84 / focusHeight, width * 0.92 / focusWidth));
+      const focusLift = 1 + (focusScale - 1) * easeInOut(focusAmount);
+
       const effects = introEffects(span, crossSpan, vertical);
 
       const homeX = width / 2;
       const homeY = height / 2;
-      const follow = s.followCursor && pointer.over && !pointer.dragging && !pointer.touch;
+      const follow = s.followCursor && pointer.over && !pointer.dragging && !pointer.touch && !focus.target;
       const aimX = follow ? pointer.x : homeX;
       const aimY = follow ? pointer.y : homeY;
       if (!lens.ready) {
@@ -1033,15 +1077,26 @@ const FlexCarousel = ({
             const rel = baseRel + k * m.loop;
             if (Math.abs(rel) - length / 2 > span + 40) continue;
             const fx = effects.card ? effects.card(rel) : null;
-            const scale = shrink * (fx ? fx.scale : 1);
+            let scale = shrink * (fx ? fx.scale : 1);
             let alpha = fx ? fx.alpha : 1;
             if (vertical) alpha *= 1 - 0.28 * Math.min(Math.abs(rel) / length, 1);
+            let drawOffset = rel;
+            if (focusAmount > 0) {
+              if (i === focus.index && k === 0) {
+                scale *= focusLift;
+              } else {
+                const order = Math.min(Math.abs(rel) / span, 1) * 0.25;
+                const retreat = easeInOut(focusAmount * 1.25 - order);
+                drawOffset += Math.sign(rel) * retreat * span * 0.7;
+                alpha *= 1 - retreat;
+              }
+            }
             const cw = w * scale;
-            if (alpha <= 0.001 || Math.abs(rel) - length * scale / 2 > span / 2 + 40) continue;
+            if (alpha <= 0.001 || Math.abs(drawOffset) - length * scale / 2 > span / 2 + 40) continue;
             draws.push({
               i, rel, cw, ch: cardHeight * scale, alpha,
-              x: homeX + (vertical ? 0 : rel) + (fx?.x ?? 0),
-              y: homeY + (vertical ? rel : 0) + (fx?.y ?? 0)
+              x: homeX + (vertical ? 0 : drawOffset) + (fx?.x ?? 0),
+              y: homeY + (vertical ? drawOffset : 0) + (fx?.y ?? 0)
             });
           }
         }
@@ -1105,7 +1160,9 @@ const FlexCarousel = ({
         renderer.render({ scene: lensMesh });
       }
 
-      if (visible && (animating || waiting || dirty || pointer.down)) raf = requestAnimationFrame(frame);
+      if (visible && !raf && (animating || waiting || dirty || pointer.down)) {
+        raf = requestAnimationFrame(frame);
+      }
     };
 
     const start = () => {
@@ -1159,6 +1216,7 @@ const FlexCarousel = ({
             return;
           }
           if (Math.abs(along) > slop) {
+            closeFocus();
             pointer.dragging = true;
             if (!pointer.touch) {
               pointer.startX = x;
@@ -1199,10 +1257,9 @@ const FlexCarousel = ({
         pointer.dragging = false;
         const travel = vertical ? pointer.startY - pointer.y : pointer.startX - pointer.x;
         const origin = snapPoint(m, pointer.startPos);
-        if (vertical && pointer.touch) {
+        if (m.centers.length === 1) {
           goal = origin;
           mode = 'spring';
-          if (Math.abs(travel) >= MIN_TOUCH_SWIPE && slots.length > 1) step(m, Math.sign(travel));
           start();
           return;
         }
@@ -1235,11 +1292,17 @@ const FlexCarousel = ({
       clickReady = false;
       const s = settingsRef.current;
       if (!s) return;
+      if (closeFocus()) return;
       const m = metrics(s);
       const [x, y] = localPoint(e);
-      const hit = instances.find(inst => x >= inst.x0 && x <= inst.x1 && y >= inst.y0 && y <= inst.y1);
-      if (!hit || hit.index === activeIndex) return;
+      const hit = instances.findLast(inst => x >= inst.x0 && x <= inst.x1 && y >= inst.y0 && y <= inst.y1);
+      if (!hit) return;
       const rel = s.axis === 'y' ? (hit.y0 + hit.y1 - height) / 2 : (hit.x0 + hit.x1 - width) / 2;
+      if (hit.index === activeIndex && Math.abs(rel) < 2 && Math.abs(goal - pos) < 2) {
+        openFocus(hit.index);
+        return;
+      }
+      focus.pending = hit.index;
       goal = snapPoint(m, pos + rel);
       mode = 'spring';
       start();
@@ -1277,6 +1340,7 @@ const FlexCarousel = ({
       const horizontal = Math.abs(dx) > Math.abs(dy);
       if (!horizontal && !s.captureWheel) return;
       e.preventDefault();
+      closeFocus();
       accelerateIntro();
       interactedAt = performance.now();
       const delta = Math.max(-120, Math.min(120, (horizontal ? dx : dy) * unit));
@@ -1292,20 +1356,32 @@ const FlexCarousel = ({
       const m = metrics(s);
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
         e.preventDefault();
+        closeFocus();
         accelerateIntro();
         interactedAt = performance.now();
         step(m, 1);
       } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
         e.preventDefault();
+        closeFocus();
         accelerateIntro();
         interactedAt = performance.now();
         step(m, -1);
       } else if (e.key === 'Home') {
         e.preventDefault();
+        closeFocus();
         goTo(m, 0);
       } else if (e.key === 'End') {
         e.preventDefault();
+        closeFocus();
         goTo(m, slots.length - 1);
+      } else if (e.key === 'Escape') {
+        if (closeFocus()) e.preventDefault();
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (closeFocus() || activeIndex < 0) return;
+        accelerateIntro();
+        focus.pending = activeIndex;
+        goTo(m, activeIndex);
       }
     };
 
@@ -1369,6 +1445,7 @@ const FlexCarousel = ({
       container.removeEventListener('focus', onFocus);
       container.removeEventListener('blur', onBlur);
       document.removeEventListener('visibilitychange', onVisibility);
+      container.removeAttribute('data-focused');
       slots.forEach(slot => slot.dispose());
       slots = [];
       gl.getExtension('WEBGL_lose_context')?.loseContext();
